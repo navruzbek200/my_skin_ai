@@ -13,11 +13,14 @@ import 'package:real_beauty_ai/features/onboarding/presentation/pages/results_pa
 import 'package:real_beauty_ai/features/onboarding/presentation/pages/splash_page.dart';
 import 'package:real_beauty_ai/features/shell/main_shell.dart';
 import 'package:real_beauty_ai/features/sources/presentation/pages/sources_page.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/pages/face_analysis_page.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/pages/product_analysis_page.dart';
 import 'package:real_beauty_ai/core/router/route_args.dart';
 import 'package:real_beauty_ai/models/skin_analysis_result.dart';
 
 final _protectedPaths = {
   '/home', '/quiz', '/analysis', '/results', '/account',
+  '/ai-face', '/ai-product',
 };
 final _authOnlyPaths = {'/auth', '/intro'};
 
@@ -88,6 +91,16 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/account',
       pageBuilder: (context, state) => _fade(state, const AccountScreen()),
+    ),
+    GoRoute(
+      path: '/ai-face',
+      pageBuilder: (context, state) =>
+          _fade(state, const FaceAnalysisScreen()),
+    ),
+    GoRoute(
+      path: '/ai-product',
+      pageBuilder: (context, state) =>
+          _fade(state, const ProductAnalysisScreen()),
     ),
   ],
 );

@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async' show unawaited;
 import 'package:real_beauty_ai/data/sources_data.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/features/sources/presentation/pages/sources_page.dart';
 import 'package:real_beauty_ai/models/skin_analysis_result.dart';
 import 'package:real_beauty_ai/services/local_store.dart';
@@ -19,20 +20,10 @@ class ResultsScreen extends StatefulWidget {
 
 class _ResultsScreenState extends State<ResultsScreen> {
   final _expandedBlocks = <int>{};
-  static const _bg = Color(0xFFF0ECF8);
-  static const _accent = Color(0xFF7060AA);
-  static const _textDark = Color(0xFF2D2050);
-  static const _typeColors = {
-    'Quruq': Color(0xFF7060AA),
-    'Aralash': Color(0xFF9B59B6),
-    'Normal': Color(0xFF7060AA),
-    "Yog'li": Color(0xFFFF8A35),
-  };
-
   static const _typeIconMap = <String, IconData>{
     'Quruq': Icons.water_drop_outlined,
     'Aralash': Icons.water_outlined,
-    'Normal': Icons.auto_awesome_outlined,
+    'Normal': Icons.spa_outlined,
     "Yog'li": Icons.grass_outlined,
   };
 
@@ -47,20 +38,31 @@ class _ResultsScreenState extends State<ResultsScreen> {
     unawaited(LocalStore.instance.saveAnalysisToHistory(_result));
   }
 
-  Color get _typeColor => _typeColors[_result.skinType] ?? _accent;
-  IconData get _typeIconData => _typeIconMap[_result.skinType] ?? Icons.auto_awesome_outlined;
+  IconData get _typeIconData =>
+      _typeIconMap[_result.skinType] ?? Icons.water_drop_outlined;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: AnalysisColors.canvas,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        backgroundColor: AnalysisColors.canvas,
+        foregroundColor: AnalysisColors.ink,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          'Tahlil natijasi',
+          style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
-          _buildHeader(context),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                _buildHeader(),
                 const SizedBox(height: 24),
                 _buildBaseRec(),
                 if (_result.additionalBlocks.isNotEmpty) ...[
@@ -82,115 +84,74 @@ class _ResultsScreenState extends State<ResultsScreen> {
     );
   }
 
-  SliverAppBar _buildHeader(BuildContext context) {
-    return SliverAppBar(
-      expandedHeight: 340,
-      pinned: true,
-      automaticallyImplyLeading: false,
-      backgroundColor: _bg,
-      surfaceTintColor: Colors.transparent,
-      flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Banner photo
-            Image.asset(
+  Widget _buildHeader() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: AspectRatio(
+            aspectRatio: 1.9,
+            child: Image.asset(
               'assets/skin_result_banner.webp',
               fit: BoxFit.cover,
               alignment: const Alignment(0.3, 0.6),
+              excludeFromSemantics: true,
             ),
-            // Subtle dark gradient at bottom for text readability only
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.18),
-                    Colors.black.withValues(alpha: 0.62),
-                    Colors.black.withValues(alpha: 0.86),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AnalysisColors.accentSoft,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AnalysisColors.border),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AnalysisColors.canvas,
+                foregroundColor: AnalysisColors.accent,
+                child: Icon(_typeIconData, size: 25),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Teri tipingiz',
+                      style: GoogleFonts.nunito(
+                        fontSize: 13,
+                        color: AnalysisColors.muted,
+                      ),
+                    ),
+                    Text(
+                      '${_result.skinType} teri',
+                      style: GoogleFonts.nunito(
+                        fontSize: 26,
+                        height: 1.15,
+                        fontWeight: FontWeight.w900,
+                        color: AnalysisColors.ink,
+                      ),
+                    ),
                   ],
-                  stops: const [0.0, 0.32, 0.62, 1.0],
                 ),
               ),
-            ),
-            // Text content pinned at bottom
-            Positioned(
-              left: 24, right: 24, bottom: 24,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Teri tahlili tayyor!',
-                    style: GoogleFonts.nunito(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.95),
-                    ),
-                  ).animate().fadeIn(delay: 100.ms),
-                  const SizedBox(height: 6),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(_typeIconData, color: Colors.white, size: 28),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Teri tipingiz',
-                              style: GoogleFonts.nunito(
-                                fontSize: 12,
-                                color: Colors.white.withValues(alpha: 0.75),
-                              ),
-                            ),
-                            Text(
-                              '${_result.skinType} teri',
-                              style: GoogleFonts.nunito(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.15),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      if (_result.additionalBlocks.isNotEmpty)
-                        _HeaderBadge(
-                          label: '+${_result.additionalBlocks.length} tavsiya',
-                          color: Colors.black.withValues(alpha: 0.42),
-                        ),
-                    ],
-                  ).animate().fadeIn(delay: 350.ms),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
+      ],
+    ).animate().fadeIn(duration: 350.ms);
   }
 
   Widget _buildBaseRec() {
     return _SectionCard(
       title: 'Asosiy tavsiya',
-      icon: Icons.auto_awesome_outlined,
-      iconColor: _typeColor,
+      icon: Icons.fact_check_outlined,
+      iconColor: AnalysisColors.accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -198,7 +159,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             _result.baseRecommendation,
             style: GoogleFonts.nunito(
               fontSize: 14,
-              color: _textDark,
+              color: AnalysisColors.ink,
               height: 1.65,
             ),
           ),
@@ -255,18 +216,21 @@ class _ResultsScreenState extends State<ResultsScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _accent.withValues(alpha: 0.22)),
+            border: Border.all(color: AnalysisColors.border),
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.1),
+                  color: AnalysisColors.accentSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.menu_book_outlined,
-                    color: _accent, size: 18),
+                child: const Icon(
+                  Icons.menu_book_outlined,
+                  color: AnalysisColors.accent,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -278,7 +242,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       style: GoogleFonts.nunito(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: _textDark,
+                        color: AnalysisColors.ink,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -286,15 +250,18 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       "Yuqoridagi maslahatlar qaysi manbalarga tayanishini ko'ring",
                       style: GoogleFonts.nunito(
                         fontSize: 12,
-                        color: const Color(0xFF9490B0),
+                        color: AnalysisColors.muted,
                         height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 13, color: Color(0xFF9490B0)),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 13,
+                color: AnalysisColors.muted,
+              ),
             ],
           ),
         ),
@@ -306,15 +273,20 @@ class _ResultsScreenState extends State<ResultsScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.08),
+        color: AnalysisColors.warning.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.orange.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: AnalysisColors.warning.withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded,
-              size: 16, color: Colors.orange.shade600),
+          Icon(
+            Icons.info_outline_rounded,
+            size: 16,
+            color: AnalysisColors.warning,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -322,7 +294,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               "Teri muammolari bo'lsa mutaxassisga murojaat qiling.",
               style: GoogleFonts.nunito(
                 fontSize: 12,
-                color: Colors.orange.shade800,
+                color: AnalysisColors.warning,
                 height: 1.5,
               ),
             ),
@@ -333,43 +305,23 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   Widget _buildCta(BuildContext context) {
-    return _ResultsCta(
-      onTap: () {
+    return FilledButton(
+      onPressed: () {
         HapticFeedback.mediumImpact();
         context.go('/home');
       },
-      accent: _accent,
+      style: FilledButton.styleFrom(
+        backgroundColor: AnalysisColors.accent,
+        foregroundColor: AnalysisColors.canvas,
+        minimumSize: const Size.fromHeight(54),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: GoogleFonts.nunito(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      child: const Text('Dasturni boshlash'),
     ).animate().fadeIn(delay: 700.ms).slideY(begin: 0.1);
-  }
-}
-
-class _HeaderBadge extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _HeaderBadge({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.nunito(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -382,19 +334,21 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(
-          text,
-          style: GoogleFonts.nunito(
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF2D2050),
+        Flexible(
+          child: Text(
+            text,
+            style: GoogleFonts.nunito(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AnalysisColors.ink,
+            ),
           ),
         ),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: const Color(0xFF7060AA).withValues(alpha: 0.12),
+            color: AnalysisColors.accentSoft,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
@@ -402,7 +356,7 @@ class _SectionLabel extends StatelessWidget {
             style: GoogleFonts.nunito(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF7060AA),
+              color: AnalysisColors.accent,
             ),
           ),
         ),
@@ -431,13 +385,7 @@ class _SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: AnalysisColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,12 +401,14 @@ class _SectionCard extends StatelessWidget {
                 child: Icon(icon, color: iconColor, size: 18),
               ),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: GoogleFonts.nunito(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF2D2050),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.nunito(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AnalysisColors.ink,
+                  ),
                 ),
               ),
             ],
@@ -491,133 +441,77 @@ class _AdditionalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onToggle();
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onToggle();
+          },
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AnalysisColors.border),
             ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFF3AABFF),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: GoogleFonts.nunito(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF2D2050),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AnalysisColors.accent,
+                        ),
                       ),
-                    ),
-                  ),
-                  Icon(
-                    expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: const Color(0xFF9490B0),
-                    size: 22,
-                  ),
-                ],
-              ),
-            ),
-            if (expanded)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(32, 0, 16, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      text,
-                      style: GoogleFonts.nunito(
-                        fontSize: 13,
-                        color: const Color(0xFF4A4070),
-                        height: 1.6,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: GoogleFonts.nunito(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AnalysisColors.ink,
+                          ),
+                        ),
                       ),
-                    ),
-                    _SourceFooter(ids: sources),
-                  ],
+                      Icon(
+                        expanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: AnalysisColors.muted,
+                        size: 22,
+                      ),
+                    ],
+                  ),
                 ),
-              ).animate().fadeIn(duration: 200.ms).slideY(begin: -0.05),
-          ],
-        ),
-      ),
-    ).animate().fadeIn(delay: Duration(milliseconds: delay)).slideY(begin: 0.08);
-  }
-}
-
-class _ResultsCta extends StatefulWidget {
-  final VoidCallback onTap;
-  final Color accent;
-  const _ResultsCta({required this.onTap, required this.accent});
-
-  @override
-  State<_ResultsCta> createState() => _ResultsCtaState();
-}
-
-class _ResultsCtaState extends State<_ResultsCta> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        child: Container(
-          height: 56,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: widget.accent,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: widget.accent.withValues(alpha: _pressed ? 0.18 : 0.35),
-                blurRadius: _pressed ? 8 : 18,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Center(
-            child: Text(
-              "Dasturni boshlash",
-              style: GoogleFonts.nunito(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                letterSpacing: 0.3,
-              ),
+                if (expanded)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 0, 16, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          text,
+                          style: GoogleFonts.nunito(
+                            fontSize: 13,
+                            color: AnalysisColors.muted,
+                            height: 1.6,
+                          ),
+                        ),
+                        _SourceFooter(ids: sources),
+                      ],
+                    ),
+                  ).animate().fadeIn(duration: 200.ms).slideY(begin: -0.05),
+              ],
             ),
           ),
-        ),
-      ),
-    );
+        )
+        .animate()
+        .fadeIn(delay: Duration(milliseconds: delay))
+        .slideY(begin: 0.08);
   }
 }
 
@@ -644,7 +538,7 @@ class _SourceFooter extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.4,
-              color: const Color(0xFF9490B0),
+              color: AnalysisColors.muted,
             ),
           ),
           const SizedBox(height: 6),
@@ -661,19 +555,23 @@ class _SourceFooter extends StatelessWidget {
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(top: 2, right: 6),
-                        child: Icon(Icons.open_in_new_rounded,
-                            size: 12, color: Color(0xFF7060AA)),
+                        child: Icon(
+                          Icons.open_in_new_rounded,
+                          size: 12,
+                          color: AnalysisColors.accent,
+                        ),
                       ),
                       Expanded(
                         child: Text(
                           '${s.publisher} — ${s.title}',
                           style: GoogleFonts.nunito(
                             fontSize: 11.5,
-                            color: const Color(0xFF7060AA),
+                            color: AnalysisColors.accent,
                             height: 1.45,
                             decoration: TextDecoration.underline,
-                            decorationColor:
-                                const Color(0xFF7060AA).withValues(alpha: 0.5),
+                            decorationColor: AnalysisColors.accent.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
                         ),
                       ),

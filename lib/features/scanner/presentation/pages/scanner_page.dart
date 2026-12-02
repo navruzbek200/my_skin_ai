@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:real_beauty_ai/core/theme/colors.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/models/skin_analysis_result.dart';
 import 'package:real_beauty_ai/models/skin_result.dart';
 import 'package:real_beauty_ai/services/local_store.dart';
@@ -16,155 +16,159 @@ class ScannerScreen extends StatelessWidget {
     final profile = LocalStore.instance.getSkinProfile();
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          _buildGradientBg(),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    profile == null
-                        ? 'Teri tahlilini boshlang'
-                        : 'Teri tahlili',
-                    style: GoogleFonts.nunito(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF7060AA),
-                    ),
-                  ).animate().fadeIn(duration: 400.ms),
-                  Text(
-                    'Savolnoma orqali teri tipingizni aniqlang',
-                    style: GoogleFonts.nunito(
-                      fontSize: 14,
-                      color: AppColors.muted,
-                    ),
-                  ).animate().fadeIn(delay: 100.ms),
-                  const SizedBox(height: 28),
-                  if (profile != null) ...[
-                    _ProfileSummaryCard(profile: profile),
-                    const SizedBox(height: 18),
-                  ],
-                  _buildScanCard(context),
-                  const SizedBox(height: 10),
-                  const _AiDisclaimer().animate().fadeIn(delay: 200.ms),
-                  if (history.isNotEmpty) ...[
-                    const SizedBox(height: 28),
-                    _ScanHistorySection(history: history),
-                  ],
-                  const SizedBox(height: 30),
-                  const _HowItWorksSection(),
-                  const SizedBox(height: 110),
-                ],
+      backgroundColor: AnalysisColors.canvas,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  profile == null ? 'Teri tahlilini boshlang' : 'Teri tahlili',
+                  style: GoogleFonts.nunito(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    color: AnalysisColors.ink,
+                  ),
+                ),
+              ).animate().fadeIn(duration: 400.ms),
+              const SizedBox(height: 4),
+              Text(
+                'Tahlil usulini tanlang',
+                style: GoogleFonts.nunito(
+                  fontSize: 15,
+                  color: AnalysisColors.muted,
+                ),
+              ).animate().fadeIn(delay: 100.ms),
+              const SizedBox(height: 24),
+              if (profile != null) ...[
+                _ProfileSummaryCard(profile: profile),
+                const SizedBox(height: 18),
+              ],
+              _buildScanCard(
+                context,
+                image: AnalysisImages.face,
+                title: 'Yuz tahlili',
+                subtitle: 'Surat orqali terining 6 ta ko‘rsatkichini baholash',
+                route: '/ai-face',
+                delay: 150.ms,
               ),
-            ),
+              const SizedBox(height: 12),
+              _buildScanCard(
+                context,
+                image: AnalysisImages.product,
+                title: 'Mahsulot tarkibi tahlili',
+                subtitle: 'Kosmetikaning teringizga mosligini tekshiring',
+                route: '/ai-product',
+                delay: 200.ms,
+              ),
+              const SizedBox(height: 12),
+              _buildScanCard(
+                context,
+                image: 'assets/face tahlil.jpg',
+                title: 'Savollar orqali tahlil',
+                subtitle: '10 ta savolga javob berib, teri turingizni aniqlang',
+                route: '/quiz',
+                delay: 250.ms,
+              ),
+              const SizedBox(height: 8),
+              const _AiDisclaimer().animate().fadeIn(delay: 300.ms),
+              if (history.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                _ScanHistorySection(history: history),
+              ],
+              const SizedBox(height: 28),
+              const _HowItWorksSection(),
+              const SizedBox(height: 110),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildScanCard(BuildContext context) {
+  Widget _buildScanCard(
+    BuildContext context, {
+    required String image,
+    required String title,
+    required String subtitle,
+    required String route,
+    required Duration delay,
+  }) {
     return Semantics(
       button: true,
-      label: 'Teri tahlilini boshlash — savolnoma orqali',
-      child: GestureDetector(
-        onTap: () => context.push('/quiz'),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: const Color(0xFF9B7DD4).withValues(alpha: 0.25),
-              width: 1.5,
+      child: Material(
+        color: AnalysisColors.canvas,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AnalysisColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(route),
+          overlayColor: const WidgetStatePropertyAll(AnalysisColors.accentSoft),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset(
+                    image,
+                    width: 60,
+                    height: 60,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.nunito(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AnalysisColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.nunito(
+                          fontSize: 13,
+                          color: AnalysisColors.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AnalysisColors.accentSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: AnalysisColors.accent,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF7060AA).withValues(alpha: 0.08),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(
-                  'assets/face tahlil.jpg',
-                  width: 68,
-                  height: 68,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Teri tahlilini boshlash',
-                      style: GoogleFonts.nunito(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF2D2050),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Bir necha daqiqa vaqt ajrating',
-                      style: GoogleFonts.nunito(
-                        fontSize: 12,
-                        color: AppColors.muted,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF7060AA).withValues(alpha: 0.10),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 13,
-                  color: Color(0xFF7060AA),
-                ),
-              ),
-            ],
           ),
         ),
       ),
-    ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.08);
-  }
-
-  Widget _buildGradientBg() {
-    return Container(
-      constraints: const BoxConstraints.expand(),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFCFC8E8),
-            Color(0xFFE4D8F0),
-            Color(0xFFF5EEF8),
-            Color(0xFFFFFFFF),
-          ],
-          stops: [0.0, 0.28, 0.55, 1.0],
-        ),
-      ),
-    );
+    ).animate().fadeIn(delay: delay).slideY(begin: 0.08);
   }
 }
 
@@ -184,7 +188,7 @@ class _ScanHistorySection extends StatelessWidget {
           style: GoogleFonts.nunito(
             fontSize: 20,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF2D2050),
+            color: AnalysisColors.ink,
           ),
         ).animate().fadeIn(delay: 200.ms),
         const SizedBox(height: 12),
@@ -206,15 +210,9 @@ class _EmptyStateCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AnalysisColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: AnalysisColors.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,12 +221,12 @@ class _EmptyStateCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF7060AA).withValues(alpha: 0.10),
+              color: AnalysisColors.accentSoft,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
               Icons.show_chart_rounded,
-              color: Color(0xFF7060AA),
+              color: AnalysisColors.accent,
               size: 22,
             ),
           ),
@@ -242,7 +240,7 @@ class _EmptyStateCard extends StatelessWidget {
                   style: GoogleFonts.nunito(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF2D2050),
+                    color: AnalysisColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -250,7 +248,7 @@ class _EmptyStateCard extends StatelessWidget {
                   "O'zgarishni ko'rish uchun yana tahlil qiling",
                   style: GoogleFonts.nunito(
                     fontSize: 13,
-                    color: const Color(0xFF9490B0),
+                    color: AnalysisColors.muted,
                     height: 1.5,
                   ),
                 ),
@@ -271,8 +269,18 @@ class _ComparisonCard extends StatelessWidget {
 
   static String _fmtDate(DateTime dt) {
     const months = [
-      'yan', 'fev', 'mar', 'apr', 'may', 'iyun',
-      'iyul', 'avg', 'sen', 'okt', 'noy', 'dek',
+      'yan',
+      'fev',
+      'mar',
+      'apr',
+      'may',
+      'iyun',
+      'iyul',
+      'avg',
+      'sen',
+      'okt',
+      'noy',
+      'dek',
     ];
     return '${dt.day} ${months[dt.month - 1]}';
   }
@@ -283,15 +291,9 @@ class _ComparisonCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AnalysisColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: AnalysisColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,23 +303,23 @@ class _ComparisonCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7060AA).withValues(alpha: 0.10),
+                  color: AnalysisColors.accentSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.trending_up_rounded,
-                  color: Color(0xFF7060AA),
+                  color: AnalysisColors.accent,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  "So'nggi vs oldingi tahlil",
+                  "So'nggi va oldingi tahlil",
                   style: GoogleFonts.nunito(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF2D2050),
+                    color: AnalysisColors.ink,
                   ),
                 ),
               ),
@@ -359,41 +361,43 @@ class _SkinTypeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 6,
-          height: 6,
+        DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: muted
-                ? const Color(0xFF9490B0)
-                : const Color(0xFF7060AA),
+            color: muted ? AnalysisColors.muted : AnalysisColors.accent,
           ),
+          child: const SizedBox(width: 6, height: 6),
         ),
         const SizedBox(width: 10),
-        Text(
-          label,
-          style: GoogleFonts.nunito(
-            fontSize: 12,
-            color: const Color(0xFF9490B0),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          '$skinType teri',
-          style: GoogleFonts.nunito(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: muted
-                ? const Color(0xFF9490B0)
-                : const Color(0xFF2D2050),
-          ),
-        ),
-        const Spacer(),
-        Text(
-          date,
-          style: GoogleFonts.nunito(
-            fontSize: 11,
-            color: const Color(0xFF9490B0),
+        Expanded(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.nunito(
+                  fontSize: 12,
+                  color: AnalysisColors.muted,
+                ),
+              ),
+              Text(
+                '$skinType teri',
+                style: GoogleFonts.nunito(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: muted ? AnalysisColors.muted : AnalysisColors.ink,
+                ),
+              ),
+              Text(
+                date,
+                style: GoogleFonts.nunito(
+                  fontSize: 12,
+                  color: AnalysisColors.muted,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -406,52 +410,48 @@ class _AiDisclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(
-          Icons.auto_awesome_rounded,
-          size: 13,
-          color: Color(0xFFB8A8D8),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          'Teri tahlili — tibbiy tashxis emas',
-          style: GoogleFonts.nunito(
-            fontSize: 11,
-            color: const Color(0xFFB8A8D8),
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Text(
+            'Teri tahlili — tibbiy tashxis emas',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.nunito(
+              fontSize: 12,
+              color: AnalysisColors.muted,
+            ),
           ),
-        ),
-        const SizedBox(width: 6),
-        Text('·', style: GoogleFonts.nunito(fontSize: 11, color: const Color(0xFFB8A8D8))),
-        const SizedBox(width: 6),
-        Semantics(
-          link: true,
-          child: GestureDetector(
-            onTap: () => context.push('/sources'),
-            child: Text(
-              'Manbalar',
-              style: GoogleFonts.nunito(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF7060AA),
-                decoration: TextDecoration.underline,
-                decorationColor: const Color(0xFF7060AA),
+          Semantics(
+            link: true,
+            child: TextButton(
+              onPressed: () => context.push('/sources'),
+              style: TextButton.styleFrom(
+                foregroundColor: AnalysisColors.accent,
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              child: Text(
+                'Manbalar',
+                style: GoogleFonts.nunito(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  decoration: TextDecoration.underline,
+                  decorationColor: AnalysisColors.accent,
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 // ── Current profile ───────────────────────────────────────────
 
-/// What the last analysis concluded, shown at the top of the tab once there
-/// is a profile. Without it the tab was a title, one button and a screenful
-/// of gradient — the result lived only on a screen the user had already
-/// dismissed.
 class _ProfileSummaryCard extends StatelessWidget {
   final SkinResult profile;
   const _ProfileSummaryCard({required this.profile});
@@ -474,19 +474,9 @@ class _ProfileSummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: AnalysisColors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF9B7DD4).withValues(alpha: 0.25),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF7060AA).withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: AnalysisColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -496,13 +486,13 @@ class _ProfileSummaryCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7060AA).withValues(alpha: 0.10),
+                  color: AnalysisColors.accentSoft,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   _typeIcons[profile.skinType] ?? Icons.auto_awesome_outlined,
                   size: 22,
-                  color: const Color(0xFF7060AA),
+                  color: AnalysisColors.accent,
                 ),
               ),
               const SizedBox(width: 14),
@@ -514,7 +504,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                       'Teri tipingiz',
                       style: GoogleFonts.nunito(
                         fontSize: 12,
-                        color: AppColors.muted,
+                        color: AnalysisColors.muted,
                       ),
                     ),
                     Text(
@@ -522,7 +512,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                       style: GoogleFonts.nunito(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF2D2050),
+                        color: AnalysisColors.ink,
                       ),
                     ),
                   ],
@@ -538,7 +528,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                 fontSize: 11.5,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.3,
-                color: AppColors.muted,
+                color: AnalysisColors.muted,
               ),
             ),
             const SizedBox(height: 9),
@@ -548,10 +538,12 @@ class _ProfileSummaryCard extends StatelessWidget {
               children: [
                 for (final c in concerns)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF7060AA).withValues(alpha: 0.09),
+                      color: AnalysisColors.accentSoft,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
@@ -559,7 +551,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                       style: GoogleFonts.nunito(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF5F4CA8),
+                        color: AnalysisColors.accent,
                       ),
                     ),
                   ),
@@ -579,15 +571,15 @@ class _HowItWorksSection extends StatelessWidget {
 
   static const _steps = [
     (
-      icon: Icons.checklist_rounded,
-      title: 'Savolnomaga javob bering',
-      body: "Teringiz haqida 10 ta qisqa savol — bir necha daqiqa vaqt oladi.",
+      icon: Icons.camera_alt_rounded,
+      title: 'Rasmga oling yoki yuklang',
+      body: "Yuzingiz yoki mahsulot tarkibini rasmga oling — AI tahlil qiladi.",
     ),
     (
       icon: Icons.auto_awesome_outlined,
-      title: 'Teri tipingizni oling',
+      title: 'AI natijalarni oling',
       body:
-          "Javoblaringiz asosida teri tipi va e'tibor talab qiladigan jihatlar aniqlanadi.",
+          "Sun'iy intellekt teri holatini 6 ta ko'rsatkich bo'yicha baholaydi yoki ingredientlarni tahlil qiladi.",
     ),
     (
       icon: Icons.event_available_outlined,
@@ -607,7 +599,7 @@ class _HowItWorksSection extends StatelessWidget {
           style: GoogleFonts.nunito(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF2D2050),
+            color: AnalysisColors.ink,
           ),
         ),
         const SizedBox(height: 14),
@@ -631,9 +623,9 @@ class _StepRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.75),
+        color: AnalysisColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+        border: Border.all(color: AnalysisColors.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -642,10 +634,10 @@ class _StepRow extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: const Color(0xFF7060AA).withValues(alpha: 0.10),
+              color: AnalysisColors.accentSoft,
               borderRadius: BorderRadius.circular(11),
             ),
-            child: Icon(step.icon, size: 17, color: const Color(0xFF7060AA)),
+            child: Icon(step.icon, size: 17, color: AnalysisColors.accent),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -657,7 +649,7 @@ class _StepRow extends StatelessWidget {
                   style: GoogleFonts.nunito(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF2D2050),
+                    color: AnalysisColors.ink,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -665,7 +657,7 @@ class _StepRow extends StatelessWidget {
                   step.body,
                   style: GoogleFonts.nunito(
                     fontSize: 12.5,
-                    color: AppColors.muted,
+                    color: AnalysisColors.muted,
                     height: 1.55,
                   ),
                 ),

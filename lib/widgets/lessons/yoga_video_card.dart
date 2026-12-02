@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import '../../core/theme/colors.dart';
+
 import '../../data/yoga_data.dart';
 import '../../services/video_playback_manager.dart';
 import 'lesson_styles.dart';
@@ -170,7 +171,7 @@ class _YogaVideoCardState extends State<YogaVideoCard> {
         label:
             '${widget.index + 1}. ${ex.name}. ${ex.target}, ${ex.duration}. '
             '${ex.description}',
-        hint: 'Videoni ijro etish yoki toxtatish',
+        hint: 'Videoni ijro etish yoki to‘xtatish',
         onTap: _togglePlayback,
         child: ExcludeSemantics(child: _buildCard(ex)),
       ),
@@ -183,10 +184,9 @@ class _YogaVideoCardState extends State<YogaVideoCard> {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AnalysisColors.canvas,
           borderRadius: BorderRadius.circular(LessonStyles.yogaCardRadius),
-          border: Border.all(color: ex.color.withValues(alpha: 0.20)),
-          boxShadow: LessonStyles.cardShadow,
+          border: Border.all(color: AnalysisColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -243,18 +243,10 @@ class _VideoRegion extends StatelessWidget {
       aspectRatio: aspect,
       child: switch (state) {
         _VideoState.ready => VideoPlayer(ctrl!),
-        _VideoState.loading => VideoPlaceholder(
-          color: exercise.color,
-          icon: exercise.icon,
-        ),
+        _VideoState.idle || _VideoState.loading => const VideoPlaceholder(),
         _VideoState.error => VideoErrorView(
-          color: exercise.color,
           icon: exercise.icon,
           onRetry: onRetry,
-        ),
-        _VideoState.idle => VideoPlaceholder(
-          color: exercise.color,
-          icon: exercise.icon,
         ),
       },
     );
@@ -276,11 +268,7 @@ class _VideoRegion extends StatelessWidget {
       child: Stack(
         children: [
           videoCore,
-          Positioned(
-            top: 10,
-            left: 12,
-            child: _NumberBadge(number: index + 1, color: exercise.color),
-          ),
+          Positioned(top: 10, left: 12, child: _NumberBadge(number: index + 1)),
           // A paused clip and a clip that simply has not started look
           // identical without this — both are a frozen frame. The badge is the
           // only thing telling someone the card is waiting on them.
@@ -337,54 +325,49 @@ class _InfoPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: name (left) + target glass chip (right)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  exercise.name,
-                  style: GoogleFonts.nunito(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.text,
-                    height: 1.2,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              _TargetChip(label: exercise.target),
-            ],
+          Text(
+            exercise.name,
+            style: GoogleFonts.nunito(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AnalysisColors.ink,
+              height: 1.2,
+            ),
           ),
-          const SizedBox(height: 7),
-          // Row 2: duration meta
-          Row(
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Icon(
-                Icons.timer_outlined,
-                size: 13,
-                color: AppColors.primary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                exercise.duration,
-                style: GoogleFonts.nunito(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
+              _TargetChip(label: exercise.target),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.timer_outlined,
+                    size: 14,
+                    color: AnalysisColors.accent,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    exercise.duration,
+                    style: GoogleFonts.nunito(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AnalysisColors.accent,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 10),
-          // Row 3: description (no accent bar — clean white card)
           Text(
             exercise.description,
             style: GoogleFonts.nunito(
-              fontSize: 12,
-              color: AppColors.muted,
+              fontSize: 13,
+              color: AnalysisColors.muted,
               height: 1.5,
             ),
           ),
@@ -398,24 +381,16 @@ class _InfoPanel extends StatelessWidget {
 
 class _NumberBadge extends StatelessWidget {
   final int number;
-  final Color color;
-  const _NumberBadge({required this.number, required this.color});
+  const _NumberBadge({required this.number});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 28,
       height: 28,
-      decoration: BoxDecoration(
-        color: color,
+      decoration: const BoxDecoration(
+        color: AnalysisColors.accent,
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.45),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Center(
         child: Text(
@@ -440,16 +415,15 @@ class _TargetChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.10),
+        color: AnalysisColors.accentSoft,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
       ),
       child: Text(
         label,
         style: GoogleFonts.nunito(
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: AppColors.primary,
+          color: AnalysisColors.accent,
         ),
       ),
     );

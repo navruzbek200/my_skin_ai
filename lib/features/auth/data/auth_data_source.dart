@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 /// Native Firebase email/password auth plus Google Sign-In. No Cloud Functions
@@ -15,6 +16,9 @@ abstract class AuthDataSource {
   /// True when the signed-in account has Google as its only sign-in provider,
   /// so it re-authenticates through the picker instead of a password.
   bool get isGoogleOnly;
+
+  /// Apple-linked accounts must also revoke Apple's authorization on deletion.
+  bool get isAppleUser;
 
   /// True when this account signed up with a password and has not confirmed
   /// its address yet. Google accounts are excluded: Google already vouched for
@@ -38,38 +42,53 @@ abstract class AuthDataSource {
   /// Re-runs the Google picker to prove ownership before a sensitive action.
   /// Returns false if the user dismisses it.
   Future<bool> reauthenticateWithGoogle();
+
+  Future<bool> signInWithApple();
+  Future<bool> reauthenticateWithAppleAndRevoke();
 }
 
 class FirebaseAuthDataSource implements AuthDataSource {
+  FirebaseAuthDataSource({FirebaseAuth? auth, GoogleSignIn? googleSignIn})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _google = googleSignIn ?? GoogleSignIn.instance;
+
+  final FirebaseAuth _auth;
+  final GoogleSignIn _google;
   @override
-  String? get currentEmail => FirebaseAuth.instance.currentUser?.email;
+  String? get currentEmail => _auth.currentUser?.email;
 
   @override
   bool get isGoogleOnly {
-    final providers = FirebaseAuth.instance.currentUser?.providerData
-            .map((p) => p.providerId) ??
+    final providers =
+        _auth.currentUser?.providerData.map((p) => p.providerId) ??
         const Iterable<String>.empty();
     return providers.contains('google.com') && !providers.contains('password');
   }
 
   @override
+  bool get isAppleUser =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'apple.com') ??
+      false;
+
+  @override
   bool get needsEmailVerification {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null || user.emailVerified) return false;
     return user.providerData.any((p) => p.providerId == 'password');
   }
 
   @override
   Future<void> signIn(String email, String password) async {
-    await FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    await _auth.signInWithEmailAndPassword(email: email, password: password);
   }
 
   @override
-  Future<void> register(String email, String password, String? displayName) async {
-    final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+  Future<void> register(
+    String email,
+    String password,
+    String? displayName,
+  ) async {
+    final cred = await _auth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
@@ -81,19 +100,24 @@ class FirebaseAuthDataSource implements AuthDataSource {
   @override
   Future<void> signOut() async {
     // Clear Google session so the account picker shows on next sign-in.
-    await GoogleSignIn.instance.signOut();
-    await FirebaseAuth.instance.signOut();
+    try {
+      await _google.signOut();
+    } finally {
+      await _auth.signOut();
+    }
   }
 
   @override
   Future<bool> signInWithGoogle() async {
     try {
       // google_sign_in v7: singleton + authenticate() (throws on cancel/error).
-      final account = await GoogleSignIn.instance.authenticate();
+      final account = await _google.authenticate();
       final idToken = account.authentication.idToken;
-      if (idToken == null) return false;
+      if (idToken == null || idToken.isEmpty) {
+        throw FirebaseAuthException(code: 'invalid-credential');
+      }
       final credential = GoogleAuthProvider.credential(idToken: idToken);
-      await FirebaseAuth.instance.signInWithCredential(credential);
+      await _auth.signInWithCredential(credential);
       return true;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return false;
@@ -103,7 +127,7 @@ class FirebaseAuthDataSource implements AuthDataSource {
 
   @override
   Future<void> deleteAccount() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     // Not a no-op. The caller treats a clean return as proof the account is
     // gone: it wipes local data and tells the user so. Returning quietly when
     // there is no session would report a deletion that never happened, and
@@ -114,12 +138,14 @@ class FirebaseAuthDataSource implements AuthDataSource {
 
   @override
   Future<bool> reauthenticateWithGoogle() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return false;
     try {
-      final account = await GoogleSignIn.instance.authenticate();
+      final account = await _google.authenticate();
       final idToken = account.authentication.idToken;
-      if (idToken == null) return false;
+      if (idToken == null || idToken.isEmpty) {
+        throw FirebaseAuthException(code: 'invalid-credential');
+      }
       final credential = GoogleAuthProvider.credential(idToken: idToken);
       await user.reauthenticateWithCredential(credential);
       return true;
@@ -130,8 +156,53 @@ class FirebaseAuthDataSource implements AuthDataSource {
   }
 
   @override
+  Future<bool> signInWithApple() async {
+    try {
+      // Firebase's native Apple flow generates and verifies the nonce.
+      await _auth.signInWithProvider(
+        AppleAuthProvider()
+          ..addScope('email')
+          ..addScope('name'),
+      );
+      return true;
+    } on FirebaseAuthException catch (e) {
+      if (_isAppleCancellation(e.code)) return false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> reauthenticateWithAppleAndRevoke() async {
+    final user = _auth.currentUser;
+    if (user == null) throw FirebaseAuthException(code: 'no-current-user');
+    try {
+      final result = await user.reauthenticateWithProvider(AppleAuthProvider());
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final token = result.credential?.accessToken;
+        if (token == null || token.isEmpty) {
+          throw FirebaseAuthException(code: 'missing-apple-access-token');
+        }
+        await _auth.revokeAccessToken(token);
+      } else {
+        final code = result.additionalUserInfo?.authorizationCode;
+        if (code == null || code.isEmpty) {
+          throw FirebaseAuthException(code: 'missing-apple-authorization-code');
+        }
+        await _auth.revokeTokenWithAuthorizationCode(code);
+      }
+      return true;
+    } on FirebaseAuthException catch (e) {
+      if (_isAppleCancellation(e.code)) return false;
+      rethrow;
+    }
+  }
+
+  static bool _isAppleCancellation(String code) =>
+      code == 'canceled' || code == 'web-context-canceled';
+
+  @override
   Future<void> reauthenticate(String password) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     // Same reasoning as deleteAccount: silence here reads as "identity
     // confirmed" to the caller, which is the opposite of what happened.
     if (user == null || user.email == null) {
@@ -146,12 +217,12 @@ class FirebaseAuthDataSource implements AuthDataSource {
 
   @override
   Future<void> sendPasswordReset(String email) async {
-    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    await _auth.sendPasswordResetEmail(email: email);
   }
 
   @override
   Future<void> sendEmailVerification() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null || user.emailVerified) return;
     await user.sendEmailVerification();
   }

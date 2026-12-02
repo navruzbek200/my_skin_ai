@@ -131,14 +131,22 @@ class _AccountScreenState extends State<AccountScreen>
   void _toast(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-        content: Text(message, style: GoogleFonts.nunito(color: Colors.white)),
-        backgroundColor:
-            isError ? Colors.red.shade600 : const Color(0xFF7060AA),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 4),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: GoogleFonts.nunito(color: Colors.white),
+          ),
+          backgroundColor: isError
+              ? Colors.red.shade600
+              : const Color(0xFF7060AA),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          duration: const Duration(seconds: 4),
+        ),
+      );
   }
 
   void _showReAuthSheet() {
@@ -150,7 +158,10 @@ class _AccountScreenState extends State<AccountScreen>
       backgroundColor: Colors.transparent,
       builder: (_) => BlocProvider.value(
         value: cubit,
-        child: _ReAuthSheet(isGoogleUser: isGoogleUser),
+        child: _ReAuthSheet(
+          isGoogleUser: isGoogleUser,
+          isAppleUser: cubit.isAppleUser,
+        ),
       ),
     );
   }
@@ -200,29 +211,30 @@ class _AccountScreenState extends State<AccountScreen>
                           color: AppColors.text,
                         ),
                       ),
-                      if (!widget.embedded) Positioned(
-                        left: 0,
-                        child: GestureDetector(
-                          onTap: () => Navigator.of(context).pop(),
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFFEAE8F5),
-                                width: 1,
+                      if (!widget.embedded)
+                        Positioned(
+                          left: 0,
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).pop(),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFEAE8F5),
+                                  width: 1,
+                                ),
                               ),
-                            ),
-                            child: const Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 15,
-                              color: AppColors.text,
+                              child: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 15,
+                                color: AppColors.text,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -248,7 +260,9 @@ class _AccountScreenState extends State<AccountScreen>
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF7060AA).withValues(alpha: 0.28),
+                            color: const Color(
+                              0xFF7060AA,
+                            ).withValues(alpha: 0.28),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
                           ),
@@ -331,10 +345,15 @@ class _AccountScreenState extends State<AccountScreen>
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 5),
+                                    horizontal: 12,
+                                    vertical: 5,
+                                  ),
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
-                                      colors: [Color(0xFF9B7DD4), Color(0xFF7060AA)],
+                                      colors: [
+                                        Color(0xFF9B7DD4),
+                                        Color(0xFF7060AA),
+                                      ],
                                     ),
                                     borderRadius: BorderRadius.circular(999),
                                   ),
@@ -529,8 +548,9 @@ class _UnverifiedEmailCard extends StatelessWidget {
 
 class _ReAuthSheet extends StatefulWidget {
   final bool isGoogleUser;
+  final bool isAppleUser;
 
-  const _ReAuthSheet({required this.isGoogleUser});
+  const _ReAuthSheet({required this.isGoogleUser, required this.isAppleUser});
 
   @override
   State<_ReAuthSheet> createState() => _ReAuthSheetState();
@@ -602,7 +622,13 @@ class _ReAuthSheetState extends State<_ReAuthSheet> {
   }
 
   void _onPrimaryTap() {
-    if (widget.isGoogleUser) {
+    if (widget.isAppleUser) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+      context.read<AuthCubit>().reauthenticateWithAppleAndDelete();
+    } else if (widget.isGoogleUser) {
       _submitGoogle();
     } else {
       _submitPassword();
@@ -614,6 +640,9 @@ class _ReAuthSheetState extends State<_ReAuthSheet> {
   bool get _awaitingReset => _resetSentTo != null;
 
   String get _subtitle {
+    if (widget.isAppleUser) {
+      return "Akkauntni o'chirish uchun Apple hisobingiz orqali tasdiqlang.";
+    }
     if (widget.isGoogleUser) {
       return "Akkauntni o'chirish uchun Google hisobingiz orqali tasdiqlang.";
     }
@@ -626,13 +655,15 @@ class _ReAuthSheetState extends State<_ReAuthSheet> {
   }
 
   String get _primaryLabel {
+    if (widget.isAppleUser) return "Apple bilan tasdiqlab o'chirish";
     if (widget.isGoogleUser) return "Google bilan tasdiqlab o'chirish";
     return "Tasdiqlab o'chirish";
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom +
+    final bottom =
+        MediaQuery.of(context).viewInsets.bottom +
         MediaQuery.of(context).padding.bottom;
 
     return BlocListener<AuthCubit, AuthState>(
@@ -695,7 +726,7 @@ class _ReAuthSheetState extends State<_ReAuthSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            if (!widget.isGoogleUser) ...[
+            if (!widget.isGoogleUser && !widget.isAppleUser) ...[
               _AuthField(
                 controller: _passwordCtrl,
                 hint: _awaitingReset ? 'Yangi parol' : 'Parol',
@@ -758,7 +789,10 @@ class _ReAuthSheetState extends State<_ReAuthSheet> {
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (widget.isGoogleUser) ...[
+                          if (widget.isAppleUser) ...[
+                            const Icon(Icons.apple, size: 22),
+                            const SizedBox(width: 10),
+                          ] else if (widget.isGoogleUser) ...[
                             SvgPicture.asset(
                               'assets/icons/google.svg',
                               width: 18,
@@ -982,8 +1016,10 @@ class _AuthField extends StatelessWidget {
         hintStyle: GoogleFonts.nunito(fontSize: 14, color: AppColors.muted),
         filled: true,
         fillColor: const Color(0xFFF8F7FC),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFEAE8F5), width: 1.2),

@@ -29,7 +29,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.211589998133-fvi84gpke2f3nt9ss7ng87i94nv21p23</string>
+				<string>com.googleusercontent.apps.211589998133-ac2cq6bosgne8a9ili6u6audjqaudurn</string>
 			</array>
 		</dict>
 	</array>
@@ -66,6 +66,10 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kamera teri tahlili uchun selfi va kosmetika tarkibini tahlil qilish uchun mahsulot yorlig‘ini suratga oladi.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Tahlil qilish uchun galereyangizdagi selfi yoki kosmetika yorlig‘i rasmini tanlang.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

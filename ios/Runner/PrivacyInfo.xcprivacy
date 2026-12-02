@@ -5,12 +5,6 @@
     <!--
       App-level privacy manifest for My Skin AI.
 
-      Note what is NOT here: no NSPrivacyCollectedDataTypePhotosorVideos and no
-      NSPrivacyCollectedDataTypeHealthFitness. The app does not access the camera
-      or photos. The skin analysis is computed entirely on device from
-      the questionnaire answers and kept in UserDefaults. No personal data is
-      shared with third-party AI services.
-
       Bundled SDKs (Firebase, GoogleSignIn, shared_preferences) ship
       their own manifests inside their frameworks; this file covers the app
       target itself.
@@ -35,7 +29,7 @@
                 <string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
             </array>
         </dict>
-        <!-- Display name, present only when signing in with Google. -->
+        <!-- Display name, when supplied by an identity provider. -->
         <dict>
             <key>NSPrivacyCollectedDataType</key>
             <string>NSPrivacyCollectedDataTypeName</string>
@@ -74,12 +68,26 @@
                 <string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
             </array>
         </dict>
+        <!-- Product label photos used for analysis and the provider's disclosed service improvement. -->
+        <dict>
+            <key>NSPrivacyCollectedDataType</key>
+            <string>NSPrivacyCollectedDataTypePhotosorVideos</string>
+            <key>NSPrivacyCollectedDataTypeLinked</key>
+            <false/>
+            <key>NSPrivacyCollectedDataTypeTracking</key>
+            <false/>
+            <key>NSPrivacyCollectedDataTypePurposes</key>
+            <array>
+                <string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+                <string>NSPrivacyCollectedDataTypePurposeOther</string>
+            </array>
+        </dict>
     </array>
 
     <key>NSPrivacyAccessedAPITypes</key>
     <array>
-        <!-- shared_preferences: the skin profile, scan history and the daily
-             routine checklist are stored in this app's own UserDefaults. -->
+        <!-- shared_preferences stores the questionnaire-based skin profile,
+             questionnaire history and routine checklist in UserDefaults. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key>
             <string>NSPrivacyAccessedAPICategoryUserDefaults</string>

@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:real_beauty_ai/core/theme/colors.dart';
 import 'package:real_beauty_ai/features/account/presentation/pages/account_page.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/features/home/presentation/pages/bugun_page.dart';
 import 'package:real_beauty_ai/features/products/presentation/pages/products_page.dart';
 import 'package:real_beauty_ai/features/scanner/presentation/pages/scanner_page.dart';
@@ -76,37 +77,33 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).padding.bottom;
-    final bugunSvg = _isDaytime ? 'assets/icons/sun.svg' : 'assets/icons/moon.svg';
+    final bugunSvg = _isDaytime
+        ? 'assets/icons/sun.svg'
+        : 'assets/icons/moon.svg';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      backgroundColor: _currentIndex == 2 || _currentIndex == 3
+          ? AnalysisColors.canvas
+          : AppColors.background,
+      body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.fromLTRB(12, 8, 12, bottom > 0 ? bottom : 14),
         child: Container(
           height: 70,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AnalysisColors.canvas,
             borderRadius: BorderRadius.circular(36),
-            border: Border.all(color: const Color(0xFFECE8F5), width: 0.8),
+            border: Border.all(color: AnalysisColors.border, width: 0.8),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF5040A0).withValues(alpha: 0.10),
+                color: AnalysisColors.ink.withValues(alpha: 0.09),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
-              ),
-              BoxShadow(
-                color: const Color(0xFF5040A0).withValues(alpha: 0.05),
-                blurRadius: 40,
-                offset: const Offset(0, 14),
               ),
             ],
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _NavItem(
                 svgPath: bugunSvg,
@@ -127,16 +124,17 @@ class _MainShellState extends State<MainShell> {
                 },
               ),
               // Center scan button
-              Semantics(
-                label: 'Tahlil',
-                button: true,
-                child: GestureDetector(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    setState(() => _currentIndex = 2);
-                  },
-                  child: SizedBox(
-                    width: 60,
+              Expanded(
+                child: Semantics(
+                  label: 'Tahlil',
+                  button: true,
+                  selected: _currentIndex == 2,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      HapticFeedback.mediumImpact();
+                      setState(() => _currentIndex = 2);
+                    },
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -152,13 +150,19 @@ class _MainShellState extends State<MainShell> {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF5040A0).withValues(alpha: 0.38),
+                                color: const Color(
+                                  0xFF5040A0,
+                                ).withValues(alpha: 0.38),
                                 blurRadius: 14,
                                 offset: const Offset(0, 5),
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.crop_free_rounded, color: Colors.white, size: 24),
+                          child: const Icon(
+                            Icons.crop_free_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
                         ),
                         const SizedBox(height: 1),
                         Text(
@@ -167,7 +171,9 @@ class _MainShellState extends State<MainShell> {
                           style: GoogleFonts.nunito(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: _currentIndex == 2 ? AppColors.primary : AppColors.muted,
+                            color: _currentIndex == 2
+                                ? AnalysisColors.accent
+                                : AnalysisColors.muted,
                           ),
                         ),
                       ],
@@ -225,7 +231,7 @@ class _SkinAnalysisModalState extends State<_SkinAnalysisModal>
       duration: const Duration(milliseconds: 380),
     );
     _scale = CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOutBack);
-    _fade  = CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOut);
+    _fade = CurvedAnimation(parent: _enterCtrl, curve: Curves.easeOut);
     _enterCtrl.forward();
   }
 
@@ -252,95 +258,40 @@ class _SkinAnalysisModalState extends State<_SkinAnalysisModal>
             borderRadius: BorderRadius.circular(28),
           ),
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Image
-              Stack(
-                children: [
-                  Image.asset(
-                    'assets/banner_skin.jpg',
-                    height: 220,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.5),
-                  ),
-                  // X top-right
-                  Positioned(
-                    top: 12, right: 12,
-                    child: Semantics(
-                      button: true,
-                      label: 'Yopish',
-                      child: GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 44, height: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              // Text + button
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Image
+                Stack(
                   children: [
-                    Text(
-                      'Teringizni tahlil qiling',
-                      style: GoogleFonts.nunito(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF2D2050),
-                      ),
+                    Image.asset(
+                      'assets/banner_skin.jpg',
+                      height: 220,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -0.5),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Teri tipingizni aniqlash uchun qisqa savolnomaga javob bering va shaxsiylashtirilgan parvarish rejasini oling.',
-                      style: GoogleFonts.nunito(
-                        fontSize: 13,
-                        color: const Color(0xFF9490B0),
-                        height: 1.6,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    GestureDetector(
-                      onTap: widget.onStart,
-                      child: Container(
-                        height: 52,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF8B72CC), Color(0xFF5040A0)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(999),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF5040A0).withValues(alpha: 0.35),
-                              blurRadius: 14,
-                              offset: const Offset(0, 5),
+                    // X top-right
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: Semantics(
+                        button: true,
+                        label: 'Yopish',
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              shape: BoxShape.circle,
                             ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Tahlilni boshlash',
-                            style: GoogleFonts.nunito(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
                               color: Colors.white,
                             ),
                           ),
@@ -349,8 +300,51 @@ class _SkinAnalysisModalState extends State<_SkinAnalysisModal>
                     ),
                   ],
                 ),
-              ),
-            ],
+                // Text + button
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Teringizni tahlil qiling',
+                        style: GoogleFonts.nunito(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: AnalysisColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Teri tipingizni aniqlash uchun qisqa savolnomaga javob bering va shaxsiylashtirilgan parvarish rejasini oling.',
+                        style: GoogleFonts.nunito(
+                          fontSize: 13,
+                          color: AnalysisColors.muted,
+                          height: 1.6,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: widget.onStart,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AnalysisColors.accent,
+                          foregroundColor: AnalysisColors.canvas,
+                          minimumSize: const Size.fromHeight(52),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          textStyle: GoogleFonts.nunito(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        child: const Text('Tahlilni boshlash'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -379,15 +373,23 @@ class _NavItem extends StatelessWidget {
 
   Widget _buildIcon() {
     final colorFilter = ColorFilter.mode(
-      active ? AppColors.primary : AppColors.muted,
+      active ? AnalysisColors.accent : AnalysisColors.muted,
       BlendMode.srcIn,
     );
     if (svgPath != null) {
-      return SvgPicture.asset(svgPath!, width: 22, height: 22, colorFilter: colorFilter);
+      return SvgPicture.asset(
+        svgPath!,
+        width: 22,
+        height: 22,
+        colorFilter: colorFilter,
+      );
     }
     if (icon != null) {
-      return Icon(icon, size: 23,
-          color: active ? AppColors.primary : AppColors.muted);
+      return Icon(
+        icon,
+        size: 23,
+        color: active ? AnalysisColors.accent : AnalysisColors.muted,
+      );
     }
     return ColorFiltered(
       colorFilter: colorFilter,
@@ -397,41 +399,51 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 64,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOut,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: active
-                    ? const Color(0xFF7060AA).withValues(alpha: 0.11)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: active,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeInOut,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: active
+                      ? AnalysisColors.accentSoft
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: _buildIcon(),
               ),
-              child: _buildIcon(),
-            ),
-            const SizedBox(height: 2),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOut,
-              style: GoogleFonts.nunito(
-                fontSize: 11,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? AppColors.primary : AppColors.muted,
+              const SizedBox(height: 2),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeInOut,
+                style: GoogleFonts.nunito(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? AnalysisColors.accent : AnalysisColors.muted,
+                ),
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  textScaler: TextScaler.noScaling,
+                ),
               ),
-              child: Text(label, overflow: TextOverflow.ellipsis, maxLines: 1, textScaler: TextScaler.noScaling),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
-

@@ -30,11 +30,35 @@
           }
         },
         {
+          "client_id": "211589998133-7dvfragh4915e16ap4jmuf0fm24t2k85.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "uz.realbeauty.app",
+            "certificate_hash": "ca3783f51d5f40a0f58b683037f3dc508de1cbda"
+          }
+        },
+        {
+          "client_id": "211589998133-9kl8a6o8u5u8mj4nv69tb2ri1ol9f2s4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "uz.realbeauty.app",
+            "certificate_hash": "85c9843ea9afe9b4d4d18bf4ddf5c2b4b46ac02f"
+          }
+        },
+        {
           "client_id": "211589998133-bi06ga8tdopc57lokfpm4ohe4uipejes.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "uz.realbeauty.app",
             "certificate_hash": "672b90fba5afd94b1df0194876c6a45bd9c0bdf1"
+          }
+        },
+        {
+          "client_id": "211589998133-f2qu68q2bbgvavatbke16b82qh6h8bj3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "uz.realbeauty.app",
+            "certificate_hash": "28e114e0775e85aefc04e3d460f98c0d621f34c0"
           }
         },
         {
@@ -63,10 +87,11 @@
               "client_type": 3
             },
             {
-              "client_id": "211589998133-fvi84gpke2f3nt9ss7ng87i94nv21p23.apps.googleusercontent.com",
+              "client_id": "211589998133-ac2cq6bosgne8a9ili6u6audjqaudurn.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "uz.realbeauty.app"
+                "bundle_id": "uz.realbeauty.app",
+                "app_store_id": "6809038522"
               }
             }
           ]

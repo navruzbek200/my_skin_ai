@@ -54,7 +54,8 @@ const List<SkinSource> skinSources = [
     id: 'aad_oily',
     title: 'How to control oily skin',
     publisher: _aad,
-    url: 'https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin',
+    url:
+        'https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin',
   ),
   SkinSource(
     id: 'aad_moisturizer',
@@ -62,6 +63,13 @@ const List<SkinSource> skinSources = [
     publisher: _aad,
     url:
         'https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer',
+  ),
+  SkinSource(
+    id: 'aad_patch_test',
+    title: 'How to test skin care products',
+    publisher: _aad,
+    url:
+        'https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products',
   ),
   SkinSource(
     id: 'aad_sunscreen',

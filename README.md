@@ -142,7 +142,7 @@ flutter test test/widget_test.dart        # single file
 
 ## Release Signing
 
-Create `android/key.properties`:
+For an existing Play app, use the upload keystore whose certificate is registered in Play Console. Create `android/key.properties`:
 
 ```properties
 storeFile=/path/to/upload-keystore.jks
@@ -151,7 +151,7 @@ keyAlias=upload
 keyPassword=your-password
 ```
 
-Generate keystore:
+An AAB built without this keystore is unsigned. If you are setting up a new Play app or have arranged an upload-key reset, generate the new upload key with:
 
 ```bash
 keytool -genkey -v -keystore android/upload-keystore.jks \
@@ -159,3 +159,12 @@ keytool -genkey -v -keystore android/upload-keystore.jks \
 ```
 
 > `key.properties` and `*.jks` are gitignored — never commit them.
+
+## AI Analysis Release Builds
+
+Set `SKIN_API_BASE_URL` to the production HTTPS origin that serves `GET /health`, `POST /analyze`, and `POST /analyze-product`. The two POST routes receive one PNG photo in the multipart `file` field. The app disables redirects for these requests. Without a configured HTTPS origin, the app cannot send photos for analysis.
+
+```bash
+flutter build appbundle --release --dart-define=SKIN_API_BASE_URL="$SKIN_API_BASE_URL"
+flutter build ipa --release --dart-define=SKIN_API_BASE_URL="$SKIN_API_BASE_URL"
+```

@@ -38,9 +38,7 @@ android {
     val keyProperties = Properties().apply {
         if (keyPropertiesFile.exists()) load(keyPropertiesFile.inputStream())
     }
-    // key.properties can exist while the keystore it points at does not (moved
-    // machine, lost file). Signing must fall back to debug in that case rather
-    // than failing the build with an opaque "keystore not found".
+    // A missing upload key must never silently produce a debug-signed release.
     val releaseKeystore = keyProperties.getProperty("storeFile")?.let { file(it) }
     val hasReleaseSigning = releaseKeystore?.exists() == true
 
@@ -66,7 +64,7 @@ android {
             signingConfig = if (hasReleaseSigning)
                 signingConfigs.getByName("release")
             else
-                signingConfigs.getByName("debug")
+                null
 
             // Off by default in a Flutter project, which ships every unused
             // class and resource of Firebase, ML Kit and Play Services to a

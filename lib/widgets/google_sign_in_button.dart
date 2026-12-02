@@ -59,7 +59,7 @@ class GoogleSignInButton extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           Text(
-                            'Google bilan kirish',
+                            'Continue with Google',
                             style: GoogleFonts.nunito(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,

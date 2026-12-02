@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:real_beauty_ai/core/router/route_args.dart';
 import 'package:real_beauty_ai/data/quiz_data.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/features/skin_quiz/presentation/bloc/quiz_cubit.dart';
 import 'package:real_beauty_ai/models/quiz_question.dart';
 import 'package:go_router/go_router.dart';
@@ -15,10 +16,7 @@ class QuizScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => QuizCubit(),
-      child: const _QuizBody(),
-    );
+    return BlocProvider(create: (_) => QuizCubit(), child: const _QuizBody());
   }
 }
 
@@ -41,13 +39,6 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
   /// Last question actually rendered. Held so the screen has something to draw
   /// during the frame between completing the quiz and the route being replaced.
   QuizInProgress? _lastInProgress;
-
-  static const _bg = Color(0xFFF0ECF8);
-  static const _cardBg = Color(0xFFFFFFFF);
-  static const _textDark = Color(0xFF2D2050);
-  static const _textMuted = Color(0xFF9490B0);
-  static const _accent = Color(0xFF7060AA);
-  static const _selectedBg = Color(0xFF7060AA);
 
   @override
   void initState() {
@@ -76,31 +67,50 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: AnalysisColors.canvas,
+        surfaceTintColor: Colors.transparent,
+        scrollable: true,
         title: Text(
           'Chiqasizmi?',
           style: GoogleFonts.nunito(
-              fontWeight: FontWeight.w800, color: _textDark, fontSize: 17),
+            fontWeight: FontWeight.w800,
+            color: AnalysisColors.ink,
+            fontSize: 17,
+          ),
         ),
         content: Text(
           'Javoblaringiz saqlanmaydi.',
-          style: GoogleFonts.nunito(fontSize: 14, color: _textMuted, height: 1.5),
+          style: GoogleFonts.nunito(
+            fontSize: 14,
+            color: AnalysisColors.muted,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Bekor qilish',
-                style: GoogleFonts.nunito(
-                    fontWeight: FontWeight.w600, color: _textMuted, fontSize: 14)),
+            child: Text(
+              'Bekor qilish',
+              style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w600,
+                color: AnalysisColors.muted,
+                fontSize: 14,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(ctx).pop();
               _exit();
             },
-            child: Text('Chiqish',
-                style: GoogleFonts.nunito(
-                    fontWeight: FontWeight.w700, color: _accent, fontSize: 14)),
+            child: Text(
+              'Chiqish',
+              style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w700,
+                color: AnalysisColors.accent,
+                fontSize: 14,
+              ),
+            ),
           ),
         ],
       ),
@@ -111,9 +121,11 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Iltimos, bitta javobni tanlang',
-            style: GoogleFonts.nunito(fontSize: 14, color: Colors.white)),
-        backgroundColor: _accent,
+        content: Text(
+          'Iltimos, bitta javobni tanlang',
+          style: GoogleFonts.nunito(fontSize: 14, color: Colors.white),
+        ),
+        backgroundColor: AnalysisColors.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 2),
@@ -127,20 +139,27 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: AnalysisColors.canvas,
+        surfaceTintColor: Colors.transparent,
+        scrollable: true,
         title: Text(
           "Ma'lumotlar va maxfiylik",
           style: GoogleFonts.nunito(
-              fontWeight: FontWeight.w800, color: _textDark, fontSize: 17),
+            fontWeight: FontWeight.w800,
+            color: AnalysisColors.ink,
+            fontSize: 17,
+          ),
         ),
         content: Text(
           'Savolnoma javoblaringiz faqat qurilmangizda saqlanadi va '
           'uchinchi tomon serverlariga yuborilmaydi.\n\n'
-          'Ilova uchinchi tomon sun\'iy intellekt (AI) xizmatlariga '
-          'ma\'lumot uzatmaydi. Teri tahlili to\'liq qurilmangiz ichida '
+          'Savolnoma natijasi qurilmangizda '
           'hisoblanadi va kosmetik tavsiya xarakteriga ega.',
           style: GoogleFonts.nunito(
-              fontSize: 13, color: const Color(0xFF4A4070), height: 1.6),
+            fontSize: 13,
+            color: AnalysisColors.muted,
+            height: 1.6,
+          ),
         ),
         actions: [
           TextButton(
@@ -148,9 +167,14 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
               LocalStore.instance.acceptPrivacy();
               Navigator.of(context).pop();
             },
-            child: Text('Qabul qilaman',
-                style: GoogleFonts.nunito(
-                    fontWeight: FontWeight.w700, color: _accent, fontSize: 14)),
+            child: Text(
+              'Qabul qilaman',
+              style: GoogleFonts.nunito(
+                fontWeight: FontWeight.w700,
+                color: AnalysisColors.accent,
+                fontSize: 14,
+              ),
+            ),
           ),
         ],
       ),
@@ -292,36 +316,45 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
           canPop: false,
           onPopInvokedWithResult: (_, _) => _handleBack(),
           child: Scaffold(
-            backgroundColor: _bg,
+            backgroundColor: AnalysisColors.canvas,
             body: SafeArea(
-              child: Column(
-                children: [
-                  _buildTopBar(s.currentIndex, progress),
-                  Expanded(
-                    child: AnimatedBuilder(
-                      animation: _slideCtrl,
-                      builder: (ctx, child) {
-                        final t = CurvedAnimation(
-                          parent: _slideCtrl,
-                          curve: Curves.easeOutCubic,
-                        ).value;
-                        final dx =
-                            _forward ? (1 - t) * 48.0 : (t - 1) * 48.0;
-                        return Transform.translate(
-                          offset: Offset(dx, 0),
-                          child:
-                              Opacity(opacity: t.clamp(0.0, 1.0), child: child),
-                        );
-                      },
-                      child: _buildBody(
-                        key: ValueKey(s.currentIndex),
-                        state: s,
-                        question: question,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    children: [
+                      _buildTopBar(s.currentIndex, progress),
+                      Expanded(
+                        child: AnimatedBuilder(
+                          animation: _slideCtrl,
+                          builder: (ctx, child) {
+                            final t = CurvedAnimation(
+                              parent: _slideCtrl,
+                              curve: Curves.easeOutCubic,
+                            ).value;
+                            final dx = _forward
+                                ? (1 - t) * 48.0
+                                : (t - 1) * 48.0;
+                            return Transform.translate(
+                              offset: Offset(dx, 0),
+                              child: Opacity(
+                                opacity: t.clamp(0.0, 1.0),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: _buildBody(
+                            key: ValueKey(s.currentIndex),
+                            state: s,
+                            question: question,
+                          ),
+                        ),
                       ),
-                    ),
+                      _buildNav(s),
+                    ],
                   ),
-                  _buildNav(s),
-                ],
+                ),
               ),
             ),
           ),
@@ -332,53 +365,59 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
 
   Widget _buildTopBar(int current, double progress) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 24, 16),
       child: Column(
         children: [
           Row(
             children: [
-              GestureDetector(
-                onTap: _handleBack,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    current > 0
-                        ? Icons.arrow_back_ios_new_rounded
-                        : Icons.close_rounded,
-                    size: 16,
-                    color: _textDark,
+              IconButton(
+                onPressed: _handleBack,
+                tooltip: current > 0 ? 'Oldingi savol' : 'Yopish',
+                color: AnalysisColors.ink,
+                icon: Icon(
+                  current > 0 ? Icons.arrow_back_rounded : Icons.close_rounded,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  'Teri savolnomasi',
+                  style: GoogleFonts.nunito(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AnalysisColors.ink,
                   ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                'Teri Tahlili',
-                style: GoogleFonts.nunito(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: _textDark,
-                ),
-              ),
-              const Spacer(),
-              const SizedBox(width: 38),
             ],
           ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              backgroundColor: Colors.white,
-              valueColor: const AlwaysStoppedAnimation<Color>(_accent),
+          Padding(
+            padding: const EdgeInsets.only(left: 8, top: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 3,
+                      backgroundColor: AnalysisColors.border,
+                      color: AnalysisColors.accent,
+                      semanticsLabel: 'Savolnoma bosqichi',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  '${current + 1} / ${quizQuestions.length}',
+                  style: const TextStyle(
+                    color: AnalysisColors.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
         ],
       ),
     );
@@ -391,12 +430,12 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
   }) {
     return SingleChildScrollView(
       key: key,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildQuestionCard(state, question),
-          const SizedBox(height: 14),
+          _buildQuestionHeading(state, question),
+          const SizedBox(height: 20),
           _buildAnswerArea(state, question),
           const SizedBox(height: 12),
         ],
@@ -404,66 +443,33 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildQuestionCard(QuizInProgress state, QuizQuestion question) {
-    final group = _group(state.currentIndex);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+  Widget _buildQuestionHeading(QuizInProgress state, QuizQuestion question) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _group(state.currentIndex).title,
+          style: const TextStyle(
+            color: AnalysisColors.accent,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  group.title,
-                  style: GoogleFonts.nunito(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: _accent,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                'Savol ${state.currentIndex + 1}',
-                style: GoogleFonts.nunito(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: _textMuted,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          header: true,
+          child: Text(
             question.text,
-            style: GoogleFonts.nunito(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: _textDark,
-              height: 1.45,
+            style: const TextStyle(
+              color: AnalysisColors.ink,
+              fontFamily: 'serif',
+              fontSize: 28,
+              height: 1.16,
+              fontWeight: FontWeight.w500,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -487,7 +493,6 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
             HapticFeedback.selectionClick();
             context.read<QuizCubit>().setAnswer(i);
           },
-          selectedBg: _selectedBg,
         );
       }),
     );
@@ -509,43 +514,39 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
             style: GoogleFonts.nunito(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: _textMuted,
+              color: AnalysisColors.muted,
             ),
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 3),
-              ),
-            ],
+        TextField(
+          controller: _textControllers[state.currentIndex],
+          maxLines: 5,
+          cursorColor: AnalysisColors.accent,
+          style: GoogleFonts.nunito(
+            fontSize: 15,
+            color: AnalysisColors.ink,
+            height: 1.5,
           ),
-          child: TextField(
-            controller: _textControllers[state.currentIndex],
-            maxLines: 5,
-            style: GoogleFonts.nunito(
-                fontSize: 15, color: _textDark, height: 1.5),
-            decoration: InputDecoration(
-              hintText: question.hint ?? 'Bu yerga yozing...',
-              hintStyle:
-                  GoogleFonts.nunito(color: _textMuted, fontSize: 14),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(color: _accent, width: 1.5),
-              ),
-              filled: true,
-              fillColor: Colors.transparent,
-              contentPadding: const EdgeInsets.all(18),
+          decoration: InputDecoration(
+            hintText: 'Javobingizni yozing',
+            hintStyle: GoogleFonts.nunito(
+              color: AnalysisColors.muted,
+              fontSize: 14,
             ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AnalysisColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AnalysisColors.accent,
+                width: 1.5,
+              ),
+            ),
+            filled: true,
+            fillColor: AnalysisColors.surface,
+            contentPadding: const EdgeInsets.all(16),
           ),
         ),
       ],
@@ -566,7 +567,6 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
             HapticFeedback.selectionClick();
             context.read<QuizCubit>().setAnswer(i);
           },
-          selectedBg: _selectedBg,
         );
       }),
     );
@@ -575,149 +575,83 @@ class _QuizBodyState extends State<_QuizBody> with TickerProviderStateMixin {
   Widget _buildNav(QuizInProgress state) {
     final isLast = state.currentIndex == quizQuestions.length - 1;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-          20, 8, 20, MediaQuery.of(context).padding.bottom + 16),
-      child: _PressButton(
-        onTap: _goNext,
-        color: _accent,
-        child: Text(
-          isLast ? 'Yakunlash' : 'Keyingi',
-          style: GoogleFonts.nunito(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-            letterSpacing: 0.2,
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: _goNext,
+          style: FilledButton.styleFrom(
+            backgroundColor: AnalysisColors.accent,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 52),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
+          child: Text(isLast ? 'Yakunlash' : 'Keyingi'),
         ),
       ),
     );
   }
 }
 
-// ── Option card ───────────────────────────────────────────────
-
 class _OptionCard extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color selectedBg;
-
   const _OptionCard({
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.selectedBg,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: 180.ms,
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: selected ? selectedBg : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? selectedBg : const Color(0xFFE8EDF2),
-            width: 1.5,
-          ),
-          boxShadow: selected
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: 180.ms,
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected
-                    ? Colors.white.withValues(alpha: 0.15)
-                    : Colors.transparent,
-                border: Border.all(
-                  color: selected
-                      ? Colors.white.withValues(alpha: 0.5)
-                      : const Color(0xFFCDD5DF),
-                  width: 1.5,
-                ),
-              ),
-              child: selected
-                  ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
-                  : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: GoogleFonts.nunito(
-                  fontSize: 14,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? Colors.white : const Color(0xFF2D3748),
-                  height: 1.3,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Press button ──────────────────────────────────────────────
-
-class _PressButton extends StatefulWidget {
+  final String label;
+  final bool selected;
   final VoidCallback onTap;
-  final Color color;
-  final Widget child;
-  const _PressButton(
-      {required this.onTap, required this.color, required this.child});
-
-  @override
-  State<_PressButton> createState() => _PressButtonState();
-}
-
-class _PressButtonState extends State<_PressButton> {
-  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        child: Container(
-          height: 54,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: widget.color,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: widget.color.withValues(alpha: _pressed ? 0.2 : 0.35),
-                blurRadius: _pressed ? 6 : 14,
-                offset: const Offset(0, 4),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: selected
+                ? AnalysisColors.accentSoft
+                : AnalysisColors.canvas,
+            foregroundColor: AnalysisColors.ink,
+            minimumSize: const Size(double.infinity, 50),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            side: BorderSide(
+              color: selected ? AnalysisColors.accent : AnalysisColors.border,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: selected ? AnalysisColors.accent : AnalysisColors.muted,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: GoogleFonts.nunito(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
+                  ),
+                ),
               ),
             ],
           ),
-          child: Center(child: widget.child),
         ),
       ),
     );

@@ -12,6 +12,8 @@ analyzer:
     - build/**
     - android/**
     - ios/**
+    # Upstream Dart sources; native patch is covered by RunnerTests.
+    - vendor/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:real_beauty_ai/core/constants/api_constants.dart';
 import 'package:real_beauty_ai/core/theme/colors.dart';
 import 'package:real_beauty_ai/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:real_beauty_ai/widgets/google_sign_in_button.dart';
 
 void _openPrivacyPolicy() {
   launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication);
@@ -53,9 +54,10 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    context
-        .read<AuthCubit>()
-        .continueWithEmail(_emailCtrl.text, _passwordCtrl.text);
+    context.read<AuthCubit>().continueWithEmail(
+      _emailCtrl.text,
+      _passwordCtrl.text,
+    );
   }
 
   void _showError(BuildContext context, String message) {
@@ -148,7 +150,9 @@ class _AuthScreenState extends State<AuthScreen> {
                     onFieldSubmitted: (_) => _submit(),
                     suffixIcon: Semantics(
                       button: true,
-                      label: _obscure ? 'Parolni ko\'rsatish' : 'Parolni yashirish',
+                      label: _obscure
+                          ? 'Parolni ko\'rsatish'
+                          : 'Parolni yashirish',
                       child: GestureDetector(
                         onTap: () => setState(() => _obscure = !_obscure),
                         // Without this the 20px icon is the only hit target;
@@ -191,7 +195,33 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
+                  BlocBuilder<AuthCubit, AuthState>(
+                    builder: (context, state) => SizedBox(
+                      height: 56,
+                      child: ElevatedButton.icon(
+                        onPressed: state is AuthLoading
+                            ? null
+                            : () => context.read<AuthCubit>().signInWithApple(),
+                        icon: const Icon(Icons.apple, size: 25),
+                        label: const Text('Continue with Apple'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: Colors.black54,
+                          disabledForegroundColor: Colors.white70,
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const GoogleSignInButton(),
+                  const SizedBox(height: 20),
                   const _PrivacyLink(),
                 ],
               ),
@@ -275,8 +305,10 @@ class _AuthField extends StatelessWidget {
         suffixIcon: suffixIcon,
         filled: true,
         fillColor: const Color(0xFFF8F7FC),
-        contentPadding:
-            const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 16,
+          horizontal: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: Color(0xFFEAE8F5), width: 1.5),
@@ -321,7 +353,9 @@ class _AuthButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF4A3A9A),
           foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFF4A3A9A).withValues(alpha: 0.6),
+          disabledBackgroundColor: const Color(
+            0xFF4A3A9A,
+          ).withValues(alpha: 0.6),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),

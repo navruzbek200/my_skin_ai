@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:real_beauty_ai/core/utils/logger.dart';
 import 'package:real_beauty_ai/features/auth/data/auth_data_source.dart';
 
@@ -9,8 +10,8 @@ part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit([AuthDataSource? dataSource])
-      : _ds = dataSource ?? FirebaseAuthDataSource(),
-        super(AuthInitial());
+    : _ds = dataSource ?? FirebaseAuthDataSource(),
+      super(AuthInitial());
 
   final AuthDataSource _ds;
 
@@ -66,12 +67,14 @@ class AuthCubit extends Cubit<AuthState> {
       // the message has to cover both. Without the second sentence a Google
       // user is locked out for good: a reset link is never delivered to an
       // account that has no password provider.
-      emit(AuthError(
-        e.code == 'wrong-password' || e.code == 'invalid-credential'
-            ? "Parol noto'g'ri. Agar Google orqali ro'yxatdan o'tgan bo'lsangiz, "
-                "pastdagi Google tugmasi bilan kiring"
-            : _mapError(e.code),
-      ));
+      emit(
+        AuthError(
+          e.code == 'wrong-password' || e.code == 'invalid-credential'
+              ? "Parol noto'g'ri. Agar Google yoki Apple orqali ro'yxatdan "
+                    "o'tgan bo'lsangiz, shu tugma bilan kiring"
+              : _mapError(e.code),
+        ),
+      );
     } catch (_) {
       emit(AuthError("Xato yuz berdi. Qaytadan urinib ko'ring"));
     }
@@ -102,9 +105,13 @@ class AuthCubit extends Cubit<AuthState> {
     } on FirebaseAuthException catch (e) {
       // Any failure must stop here — signing the user out locally while the
       // Auth record still exists would report a deletion that never happened.
-      emit(AuthError(e.code == 'requires-recent-login'
-          ? "Akkauntni o'chirish uchun qayta kiring"
-          : _mapError(e.code)));
+      emit(
+        AuthError(
+          e.code == 'requires-recent-login'
+              ? "Akkauntni o'chirish uchun qayta kiring"
+              : _mapError(e.code),
+        ),
+      );
       return;
     }
     emit(AuthDeleted());
@@ -165,6 +172,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// Google users re-authenticate through the picker instead of a password.
   Future<void> reauthenticateWithGoogleAndDelete() async {
+    if (state is AuthLoading) return;
     emit(AuthLoading());
     try {
       final confirmed = await _ds.reauthenticateWithGoogle();
@@ -184,13 +192,40 @@ class AuthCubit extends Cubit<AuthState> {
   /// True when the current user signed in via Google — they re-authenticate
   /// through the Google picker, not a password.
   bool get isGoogleOnlyUser => _ds.isGoogleOnly;
+  bool get isAppleUser => _ds.isAppleUser;
 
-  Future<void> signInWithGoogle() async {
+  Future<void> signInWithGoogle() =>
+      _socialSignIn(_ds.signInWithGoogle, 'Google');
+
+  Future<void> signInWithApple() => _socialSignIn(_ds.signInWithApple, 'Apple');
+
+  Future<void> reauthenticateWithAppleAndDelete() async {
+    if (state is AuthLoading) return;
+    emit(AuthLoading());
+    try {
+      if (!await _ds.reauthenticateWithAppleAndRevoke()) {
+        emit(AuthInitial());
+        return;
+      }
+      await _ds.deleteAccount();
+      emit(AuthDeleted());
+    } on FirebaseAuthException catch (e) {
+      emit(AuthError(_socialError(e.code)));
+    } catch (e, st) {
+      AppLogger.error('Apple account deletion failed', e, st);
+      emit(AuthError("Akkauntni o'chirib bo'lmadi. Qaytadan urinib ko'ring"));
+    }
+  }
+
+  Future<void> _socialSignIn(
+    Future<bool> Function() signIn,
+    String provider,
+  ) async {
     // Same reason as continueWithEmail: two pickers racing each other.
     if (state is AuthLoading) return;
     emit(AuthLoading());
     try {
-      final success = await _ds.signInWithGoogle();
+      final success = await signIn();
       if (!success) {
         // User dismissed the account picker — not an error, just reset.
         emit(AuthInitial());
@@ -198,11 +233,35 @@ class AuthCubit extends Cubit<AuthState> {
       }
       emit(AuthAuthenticated());
     } on FirebaseAuthException catch (e) {
-      emit(AuthError(_mapError(e.code)));
-    } catch (_) {
-      emit(AuthError("Google orqali kirishda xato yuz berdi"));
+      emit(AuthError(_socialError(e.code)));
+    } on GoogleSignInException catch (e) {
+      AppLogger.error('Google sign-in failed: ${e.code.name}');
+      emit(
+        AuthError(
+          e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+                  e.code == GoogleSignInExceptionCode.providerConfigurationError
+              ? "Google kirish sozlamasida xato. Ilovani yangilang yoki boshqa usul bilan kiring"
+              : "Google orqali kirib bo'lmadi. Internetni tekshirib, qaytadan urinib ko'ring",
+        ),
+      );
+    } catch (e, st) {
+      AppLogger.error('$provider sign-in failed', e, st);
+      emit(AuthError("$provider orqali kirishda xato yuz berdi"));
     }
   }
+
+  static String _socialError(String code) => switch (code) {
+    'account-exists-with-different-credential' =>
+      "Bu email bilan hisob mavjud. Avval ro'yxatdan o'tgan usulingiz bilan kiring",
+    'invalid-credential' || 'missing-or-invalid-nonce' =>
+      "Kirish tasdiqlanmadi. Qaytadan urinib ko'ring",
+    'user-mismatch' => "Shu akkauntga tegishli hisobni tanlang",
+    'operation-not-allowed' =>
+      "Bu kirish usuli vaqtincha ishlamayapti. Boshqa usul bilan kiring",
+    'missing-apple-authorization-code' || 'missing-apple-access-token' =>
+      "Apple tasdiqlovi olinmadi. Qaytadan urinib ko'ring",
+    _ => _mapError(code),
+  };
 
   /// True when the account screen should offer to confirm the address.
   bool get needsEmailVerification => _ds.needsEmailVerification;
@@ -216,9 +275,11 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> sendEmailVerification() async {
     try {
       await _ds.sendEmailVerification();
-      emit(AuthInfo(
-        "Tasdiqlash havolasi yuborildi (spam papkasini ham tekshiring)",
-      ));
+      emit(
+        AuthInfo(
+          "Tasdiqlash havolasi yuborildi (spam papkasini ham tekshiring)",
+        ),
+      );
     } on FirebaseAuthException catch (e) {
       emit(AuthError(_mapError(e.code)));
     } catch (_) {
@@ -229,9 +290,11 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> sendPasswordReset(String email) async {
     try {
       await _ds.sendPasswordReset(email.trim());
-      emit(AuthInfo(
-        "Parolni tiklash havolasi emailingizga yuborildi (spam papkasini ham tekshiring)",
-      ));
+      emit(
+        AuthInfo(
+          "Parolni tiklash havolasi emailingizga yuborildi (spam papkasini ham tekshiring)",
+        ),
+      );
     } on FirebaseAuthException catch (e) {
       emit(AuthError(_mapError(e.code)));
     } catch (_) {
@@ -240,17 +303,18 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   static String _mapError(String code) => switch (code) {
-        'user-not-found' => 'Email topilmadi',
-        'wrong-password' || 'invalid-credential' => "Parol noto'g'ri",
-        'email-already-in-use' => "Bu email allaqachon ro'yxatdan o'tgan",
-        'weak-password' => "Parol kamida 6 belgidan iborat bo'lishi kerak",
-        'invalid-email' => "Email format noto'g'ri",
-        'network-request-failed' => "Internet aloqasi yo'q",
-        'too-many-requests' => "Ko'p urinish. Biroz kutib qaytib keling",
-        'no-current-user' ||
-        'user-token-expired' ||
-        'invalid-user-token' =>
-          "Sessiya tugadi. Ilovaga qaytadan kiring",
-        _ => "Xato yuz berdi. Qaytadan urinib ko'ring",
-      };
+    'user-not-found' => 'Email topilmadi',
+    'wrong-password' || 'invalid-credential' => "Parol noto'g'ri",
+    'email-already-in-use' => "Bu email allaqachon ro'yxatdan o'tgan",
+    'weak-password' => "Parol kamida 6 belgidan iborat bo'lishi kerak",
+    'invalid-email' => "Email format noto'g'ri",
+    'network-request-failed' => "Internet aloqasi yo'q",
+    'user-disabled' =>
+      "Bu akkaunt bloklangan. Yordam xizmatiga murojaat qiling",
+    'too-many-requests' => "Ko'p urinish. Biroz kutib qaytib keling",
+    'no-current-user' ||
+    'user-token-expired' ||
+    'invalid-user-token' => "Sessiya tugadi. Ilovaga qaytadan kiring",
+    _ => "Xato yuz berdi. Qaytadan urinib ko'ring",
+  };
 }

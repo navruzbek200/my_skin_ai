@@ -87,48 +87,56 @@
   <h1>My Skin AI – Maxfiylik Siyosati</h1>
   <p class="updated">
     Ilova: <strong>My Skin AI</strong> (<code>uz.realbeauty.app</code>) · Ishlab chiquvchi: Real Beauty<br />
-    Oxirgi yangilanish: 2026-yil 8-oktabr
+    Oxirgi yangilanish: 2026-yil 2-dekabr
   </p>
 
   <h2>1. Qanday ma'lumot yig'amiz</h2>
   <table>
     <thead><tr><th>Ma'lumot</th><th>Qachon</th><th>Nima uchun</th></tr></thead>
     <tbody>
-      <tr><td>E-pochta manzili</td><td>Ro'yxatdan o'tganda yoki Google orqali kirganda</td><td>Hisobingizni yaratish va unga kirish</td></tr>
+      <tr><td>E-pochta manzili</td><td>Ro'yxatdan o'tganda yoki Google yoxud Apple orqali kirganda</td><td>Hisobingizni yaratish va unga kirish</td></tr>
       <tr><td>Parol</td><td>Faqat e-pochta bilan ro'yxatdan o'tganda</td><td>Firebase Authentication tomonidan shifrlangan holda saqlanadi. Biz uni ochiq ko'rinishda ko'rmaymiz</td></tr>
-      <tr><td>Ism</td><td>Faqat Google uzatsa</td><td>Hisobingiz nomi sifatida. E-pochta bilan ro'yxatdan o'tishda ism umuman so'ralmaydi</td></tr>
+      <tr><td>Ism</td><td>Google yoki Apple yuborsa</td><td>Hisobingizda ko'rsatish uchun. E-pochta bilan ro'yxatdan o'tishda ism so'ralmaydi</td></tr>
       <tr><td>Hisob identifikatori (uid)</td><td>Hisob yaratilganda</td><td>Hisobingizni ichki tarzda ajratish uchun</td></tr>
       <tr><td>Nosozlik hisobotlari</td><td>Ilova ishdan chiqqanda</td><td>Firebase Crashlytics. Hisob identifikatoringiz (uid) hisobotga biriktiriladi — e-pochtangiz yoki ismingiz emas</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Biz yig'MAYDIGAN narsalar:</strong> joylashuv, kontaktlar, sog'liq ma'lumotlari, rasm va videolar, reklama identifikatorlari. Ilovada reklama tarmoqlari, tahlil (analytics) yoki kuzatuv (tracking) vositalari <strong>umuman yo'q</strong>.</p>
+  <p>Ilova joylashuv, kontaktlar yoki reklama identifikatorlarini yig'maydi. Ilovada reklama tarmoqlari, tahlil (analytics) yoki kuzatuv (tracking) vositalari yo'q.</p>
 
-  <h2>2. Kamera va rasmlar</h2>
+  <h2>2. Kamera, rasmlar va AI tahlil</h2>
   <div class="highlight">
-    <strong>Ilova kameradan umuman foydalanmaydi va kamera ruxsatini so'ramaydi.</strong> Hech qanday rasm yoki video olinmaydi, saqlanmaydi va hech qayerga yuborilmaydi. Teri tahlili to'liq savolnoma javoblaringiz asosida ishlaydi.
+    <strong>Ilova yuz va mahsulot tarkibi tahlili uchun kamera yoki galereyadan tanlagan rasmingizdan foydalanadi.</strong> Rasm tahlil uchun yuborishni tasdiqlaganingizdan keyin HTTPS orqali bizning serverimizga uzatiladi.
   </div>
-  <p>Ilovada rasm yuklash, galereyaga kirish yoki mikrofon funksiyalari ham yo'q.</p>
+  <p>Ilova yuborishdan oldin rasm piksellaridan yangi PNG fayl yaratadi. Asl fayl nomi va EXIF metama'lumotlari, jumladan rasmga biriktirilgan joylashuv ma'lumoti, yuborilmaydi.</p>
+  <p>Bizning serverimiz rasmlarni faqat so'rov davomida operativ xotirada (RAM) saqlaydi. So'rov tugagach, server rasmni xotiradan chiqaradi. Rasmlar diskka yoki ma'lumotlar bazasiga yozilmaydi.</p>
+  <p>Ilova kerak bo'lganda kamera yoki rasmlarga kirish uchun ruxsat so'raydi. Qurilma sozlamalarida bu ruxsatlarni bekor qilishingiz mumkin. Suratga olish yoki rasm tanlashda qurilmada vaqtinchalik nusxa yaratilishi mumkin. Galereyadagi asl rasmni qurilmangizda boshqarasiz.</p>
+  <h3>AI yuz tahlili</h3>
+  <p>Selfi tahlil davomida bizning serverimizda qoladi. DINOv2 modeli rasm asosida oltita ko'rinadigan teri belgisini taxminiy baholaydi (akne belgilari, yog'lilik, poralar, ajinlar, pigmentatsiya va teri toni).</p>
+  <h3>Mahsulot tarkibi tahlili</h3>
+  <p>Bizning serverimiz mahsulot yorlig'i rasmini ingredientlarni aniqlash va turli teri turlariga mosligini baholash uchun Google Gemini API xizmatiga uzatadi. Faqat tarkib yozilgan yorliqni suratga oling. Odamlar yoki shaxsiy, maxfiy yoxud nozik ma'lumotlar ko'rinadigan rasmni yubormang.</p>
 
   <h2>3. Qurilmangizda qoladigan ma'lumotlar</h2>
-  <p>Teri profili, savolnoma javoblari, kunlik parvarish rejasi va tahlillar tarixi <strong>faqat telefoningizda</strong> saqlanadi. Bular bizning serverlarimizga yuborilmaydi.</p>
+  <p>Savolnoma javoblari, ular asosida tuzilgan teri profili, savolnoma natijalari tarixi va kunlik parvarish rejasi <strong>faqat qurilmangizda</strong> saqlanadi.</p>
 
   <h2>4. Kirish usullari</h2>
   <ul>
     <li><strong>E-pochta va parol</strong> — Firebase Authentication orqali.</li>
     <li><strong>Google bilan kirish</strong> — Google sizning e-pochtangizni va (agar mavjud bo'lsa) ismingizni uzatadi.</li>
+    <li><strong>Apple bilan kirish</strong> — Apple hisob uchun e-pochta manzilini va mavjud bo'lsa, ismingizni yuboradi. E-pochtangizni yashirishni tanlasangiz, Apple xatlarni sizga yo'naltiradigan maxsus manzilni beradi.</li>
   </ul>
 
   <h2>5. Kim bilan bo'lishamiz</h2>
-  <p>Ma'lumotlaringizni sotmaymiz va reklama uchun ishlatmaymiz. Faqat quyidagi xizmatdan foydalanamiz:</p>
+  <p>Ma'lumotlaringizni sotmaymiz va reklama uchun ishlatmaymiz.</p>
   <ul>
     <li><strong>Google Firebase</strong> (Authentication, Firestore, Crashlytics) — hisob va nosozlik hisobotlari.</li>
+    <li><strong>Google Gemini API.</strong> Mahsulot tahlili uchun Gemini API’ning bepul kvotasidan foydalanamiz. Ilova tahlil so'roviga hisob ismingizni, e-pochtangizni yoki savolnoma javoblaringizni qo'shmaydi. Google yuborilgan materiallar, jumladan yorliq rasmlari va yaratilgan javoblardan o'z mahsulotlari, xizmatlari va mashinaviy o'rganish texnologiyalarini rivojlantirish hamda yaxshilash uchun foydalanishi mumkin. Google tekshiruvchilari kiruvchi materiallar va javoblarni ko'rib chiqishi mumkin. <a href="https://aistudio.google.com/docs/terms#data-use-unpaid">Gemini API’ning bepul xizmat shartlari</a> va <a href="https://policies.google.com/privacy">Google maxfiylik siyosati</a>.</li>
   </ul>
-  <p><strong>Uchinchi tomon AI xizmatlari:</strong> Ilova hech qanday uchinchi tomon sun'iy intellekt (AI) xizmatlariga (masalan, OpenAI, ChatGPT, Cloud AI) shaxsiy ma'lumotlarni yubormaydi va ulardan foydalanmaydi. Teri tahlili to'liq qurilmangizning o'zida amalga oshiriladi.</p>
+  <p>Google xavfsizlik va suiiste'molning oldini olish maqsadida so'rov matni, u bilan yuborilgan qo'shimcha ma'lumotlar va javoblarni 55 kun saqlashini bildiradi. Bepul xizmat shartlarida Google mahsulotlarini yaxshilash uchun ishlatiladigan ma'lumotlarga umumiy o'chirish muddati ko'rsatilmagan. <a href="https://aistudio.google.com/docs/usage-policies#how-we-handle-data">Google’ning suiiste'molni nazorat qilish qoidalari</a>.</p>
 
   <h2>6. Natijalar haqida</h2>
   <div class="highlight">
-    <strong>Ilovadagi teri tahlili faqat kosmetik maslahat xarakteriga ega va tibbiy tashxis emas.</strong> Natija savolnoma javoblaringiz va ilova ichidagi mantiq asosida hisoblanadi. Ilova kasallik aniqlamaydi va davolamaydi.
+    <strong>Ilovadagi natijalar kosmetik parvarish bo'yicha ma'lumot beradi.</strong> Ilova savolnoma natijasini javoblaringiz asosida hisoblaydi. AI tahlil natijalari yuborgan rasmingiz asosida yaratiladi va xato bo'lishi mumkin. Natijalar tibbiy tashxis yoki davolash uchun mo'ljallanmagan.
   </div>
   <p>Ilovadagi parvarish maslahatlari ochiq, nufuzli manbalarga tayanadi (American Academy of Dermatology, MedlinePlus — NIH, FDA, WHO). Ularning to'liq ro'yxati va havolalari ilova ichida: <strong>Hisob → Manbalar</strong>.</p>
   <p>Terida jiddiy muammo bo'lsa, malakali shifokorga murojaat qiling. Ilova shifokor maslahatini almashtirmaydi.</p>
@@ -139,10 +147,10 @@
     <li>Firebase Authentication'dagi hisob yozuvingiz;</li>
     <li>qurilmangizdagi barcha mahalliy ma'lumotlar.</li>
   </ul>
-  <p>Ilovaga kira olmasangiz: <a href="delete_account.html">Akkauntni o'chirish sahifasi</a>.</p>
+  <p>Ilovaga kira olmasangiz, <a href="delete_account.html">akkauntni o'chirish sahifasi</a> orqali so'rov yuborishingiz mumkin. Tahlilga yuborilgan rasm bo'yicha ma'lumot olish yoki uni o'chirishni so'rash uchun quyidagi aloqa manziliga yozing. Google’ga uzatilgan materiallarga uning ma'lumotni qayta ishlash va saqlash qoidalari tatbiq etiladi.</p>
 
   <h2>8. Bolalar maxfiyligi</h2>
-  <p>Ilova 13 yoshdan kichik bolalarga mo'ljallanmagan va ulardan bilib turib ma'lumot yig'maymiz.</p>
+  <p>Ilova 13 yoshdan kichik bolalarga mo'ljallanmagan va ulardan bilib turib ma'lumot yig'maymiz. Mahsulot tahlilidan oldin ilova 18 yoshga to'lganingizni tasdiqlashni so'raydi. Gemini API shartlari xizmatdan 18 yoshdan boshlab foydalanishga ruxsat beradi. Xizmatni 18 yoshdan kichiklar uchun mo'ljallangan yoki ular foydalanishi ehtimoli yuqori bo'lgan ilovalarda ishlatish taqiqlanadi. <a href="https://aistudio.google.com/docs/terms#age-requirements">Gemini API’ning yoshga doir talablari</a>.</p>
 
   <h2>9. Bog'lanish</h2>
   <p><a href="mailto:navrozbekbektemirov7@gmail.com">navrozbekbektemirov7@gmail.com</a></p>
@@ -152,48 +160,56 @@
   <h1>My Skin AI – Политика конфиденциальности</h1>
   <p class="updated">
     Приложение: <strong>My Skin AI</strong> (<code>uz.realbeauty.app</code>) · Разработчик: Real Beauty<br />
-    Последнее обновление: 8 октября 2026 г.
+    Последнее обновление: 2 декабря 2026 г.
   </p>
 
   <h2>1. Какие данные мы собираем</h2>
   <table>
     <thead><tr><th>Данные</th><th>Когда</th><th>Зачем</th></tr></thead>
     <tbody>
-      <tr><td>Адрес эл. почты</td><td>При регистрации или входе через Google</td><td>Создание учётной записи и вход</td></tr>
+      <tr><td>Адрес эл. почты</td><td>При регистрации или входе через Google или Apple</td><td>Создание учётной записи и вход</td></tr>
       <tr><td>Пароль</td><td>Только при регистрации по эл. почте</td><td>Хранится в зашифрованном виде в Firebase Authentication. Мы не видим его в открытом виде</td></tr>
-      <tr><td>Имя</td><td>Только если его передаёт Google</td><td>Как имя вашей учётной записи. При регистрации по эл. почте имя не запрашивается</td></tr>
+      <tr><td>Имя</td><td>Если его передаёт Google или Apple</td><td>Для отображения в учётной записи. При регистрации по эл. почте имя не запрашивается</td></tr>
       <tr><td>Идентификатор (uid)</td><td>При создании учётной записи</td><td>Для внутреннего различения учётных записей</td></tr>
       <tr><td>Отчёты о сбоях</td><td>При сбое приложения</td><td>Firebase Crashlytics. К отчёту прикрепляется ваш uid — не почта и не имя</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Что мы НЕ собираем:</strong> геолокацию, контакты, данные о здоровье, фото и видео, рекламные идентификаторы. В приложении <strong>полностью отсутствуют</strong> рекламные сети, аналитика и трекинг.</p>
+  <p>Приложение не собирает данные о местоположении, контакты и рекламные идентификаторы. В приложении нет рекламных сетей, аналитики и трекинга.</p>
 
-  <h2>2. Камера и изображения</h2>
+  <h2>2. Камера, изображения и AI-анализ</h2>
   <div class="highlight">
-    <strong>Приложение не использует камеру и не запрашивает разрешение на неё.</strong> Никакие фото или видео не снимаются, не сохраняются и никуда не передаются. Анализ кожи работает полностью на основе ваших ответов в анкете.
+    <strong>Для анализа лица или состава продукта приложение использует фотографию, которую вы сделали камерой или выбрали в галерее.</strong> После вашего подтверждения приложение отправляет фотографию на наш сервер по HTTPS для анализа.
   </div>
-  <p>В приложении также нет загрузки изображений, доступа к галерее и микрофону.</p>
+  <p>Перед отправкой приложение создаёт новый PNG-файл из пикселей фотографии. Исходное имя файла и метаданные EXIF, включая записанное в фотографии местоположение, не передаются.</p>
+  <p>Наш сервер держит фотографии в оперативной памяти только на время обработки запроса и удаляет их из памяти по его завершении. Фотографии не записываются на диск или в базу данных.</p>
+  <p>При необходимости приложение запрашивает доступ к камере или фотографиям. Эти разрешения можно отозвать в настройках устройства. При съёмке или выборе фотографии на устройстве может появиться временная копия. Оригиналом фотографии в галерее вы управляете на своём устройстве.</p>
+  <h3>AI-анализ лица</h3>
+  <p>Во время анализа селфи остаётся на нашем сервере. Модель DINOv2 приблизительно оценивает по снимку шесть видимых характеристик кожи (признаки акне, жирность, поры, морщины, пигментацию и тон кожи).</p>
+  <h3>Анализ состава продукта</h3>
+  <p>Наш сервер передаёт фотографию этикетки в Google Gemini API, чтобы определить ингредиенты и оценить, для каких типов кожи подходит продукт. Фотографируйте только часть этикетки с составом. Не отправляйте фотографии людей, личную, конфиденциальную или иную чувствительную информацию.</p>
 
   <h2>3. Данные, остающиеся на вашем устройстве</h2>
-  <p>Профиль кожи, ответы анкеты, ежедневный план ухода и история анализов хранятся <strong>только на вашем телефоне</strong> и не передаются на наши серверы.</p>
+  <p>Ответы на анкету, составленный по ним профиль кожи, история результатов анкет и ежедневный план ухода хранятся <strong>только на вашем устройстве</strong>.</p>
 
   <h2>4. Способы входа</h2>
   <ul>
     <li><strong>Эл. почта и пароль</strong> — через Firebase Authentication.</li>
     <li><strong>Вход через Google</strong> — Google передаёт вашу почту и (если есть) имя.</li>
+    <li><strong>Вход с Apple</strong> — Apple передаёт адрес электронной почты для учётной записи и ваше имя, если оно доступно. Если вы выбираете «Скрыть e-mail», Apple предоставляет специальный адрес, с которого письма пересылаются вам.</li>
   </ul>
 
   <h2>5. С кем мы делимся</h2>
-  <p>Мы не продаём ваши данные и не используем их для рекламы. Мы используем только один сервис:</p>
+  <p>Мы не продаём ваши данные и не используем их для рекламы.</p>
   <ul>
     <li><strong>Google Firebase</strong> (Authentication, Firestore, Crashlytics) — учётная запись и отчёты о сбоях.</li>
+    <li><strong>Google Gemini API.</strong> Для анализа состава используется бесплатная квота Gemini API. Приложение не добавляет к запросу ваше имя, адрес электронной почты или ответы на анкету. Google может использовать отправленные материалы, включая фотографии этикеток, и сгенерированные ответы, чтобы развивать и улучшать свои продукты, услуги и технологии машинного обучения. Сотрудники, проверяющие качество, могут просматривать отправленные материалы и ответы. <a href="https://aistudio.google.com/docs/terms#data-use-unpaid">Условия бесплатных сервисов Gemini API</a> и <a href="https://policies.google.com/privacy">политика конфиденциальности Google</a>.</li>
   </ul>
-  <p><strong>Сторонние ИИ-сервисы:</strong> Приложение не передаёт персональные данные сторонним сервисам искусственного интеллекта (таким как OpenAI, ChatGPT, Cloud AI) и не использует их. Анализ кожи выполняется полностью на вашем устройстве.</p>
+  <p>Google указывает, что хранит текст запросов, сопутствующие данные и ответы в течение 55 дней для обеспечения безопасности и предотвращения злоупотреблений. Условия бесплатных сервисов не устанавливают общего срока удаления данных, используемых для улучшения продуктов Google. <a href="https://aistudio.google.com/docs/usage-policies#how-we-handle-data">Правила Google по предотвращению злоупотреблений</a>.</p>
 
   <h2>6. О результатах</h2>
   <div class="highlight">
-    <strong>Анализ кожи в приложении носит исключительно косметический характер и не является медицинским диагнозом.</strong> Результат рассчитывается из ваших ответов в анкете и внутренней логики приложения. Приложение не диагностирует и не лечит заболевания.
+    <strong>Результаты приложения предназначены для косметического ухода.</strong> Приложение рассчитывает результаты анкеты по вашим ответам. Результаты ИИ-анализа создаются по отправленной фотографии и могут содержать ошибки. Результаты не предназначены для диагностики или лечения заболеваний.
   </div>
   <p>Рекомендации по уходу опираются на открытые авторитетные источники (American Academy of Dermatology, MedlinePlus — NIH, FDA, ВОЗ). Полный список со ссылками доступен в приложении: <strong>Профиль → Источники</strong>.</p>
   <p>При серьёзных проблемах с кожей обратитесь к квалифицированному врачу. Приложение не заменяет консультацию специалиста.</p>
@@ -204,10 +220,10 @@
     <li>вашу запись в Firebase Authentication;</li>
     <li>все локальные данные на устройстве.</li>
   </ul>
-  <p>Если вы не можете войти в приложение: <a href="delete_account.html">страница удаления аккаунта</a>.</p>
+  <p>Если вы не можете войти в приложение, отправьте запрос через <a href="delete_account.html">страницу удаления аккаунта</a>. Чтобы узнать об отправленной на анализ фотографии или запросить её удаление, напишите по указанному ниже адресу. К материалам, переданным Google, применяются правила обработки и хранения данных Google.</p>
 
   <h2>8. Конфиденциальность детей</h2>
-  <p>Приложение не предназначено для детей младше 13 лет, и мы сознательно не собираем их данные.</p>
+  <p>Приложение не предназначено для детей младше 13 лет, и мы сознательно не собираем их данные. Перед анализом состава приложение просит подтвердить, что вам исполнилось 18 лет. Условия Gemini API разрешают пользоваться сервисом с 18 лет и запрещают его использование в приложениях, предназначенных для несовершеннолетних или с высокой вероятностью доступных им. <a href="https://aistudio.google.com/docs/terms#age-requirements">Возрастные требования Gemini API</a>.</p>
 
   <h2>9. Контакты</h2>
   <p><a href="mailto:navrozbekbektemirov7@gmail.com">navrozbekbektemirov7@gmail.com</a></p>
@@ -217,48 +233,56 @@
   <h1>My Skin AI – Privacy Policy</h1>
   <p class="updated">
     App: <strong>My Skin AI</strong> (<code>uz.realbeauty.app</code>) · Developer: Real Beauty<br />
-    Last updated: 8 October 2026
+    Last updated: 2 December 2026
   </p>
 
   <h2>1. What we collect</h2>
   <table>
     <thead><tr><th>Data</th><th>When</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Email address</td><td>On sign-up, or when signing in with Google</td><td>To create and access your account</td></tr>
+      <tr><td>Email address</td><td>At sign-up or when signing in with Google or Apple</td><td>To create and access your account</td></tr>
       <tr><td>Password</td><td>Only when signing up with email</td><td>Stored encrypted by Firebase Authentication. We never see it in plain text</td></tr>
-      <tr><td>Name</td><td>Only if Google provides it</td><td>As your account name. Signing up with email never asks for a name</td></tr>
+      <tr><td>Name</td><td>When Google or Apple provides it</td><td>To display on your account. Email sign-up does not ask for a name</td></tr>
       <tr><td>Account identifier (uid)</td><td>When the account is created</td><td>To distinguish accounts internally</td></tr>
       <tr><td>Crash reports</td><td>When the app crashes</td><td>Firebase Crashlytics. Your uid is attached to the report — not your email or name</td></tr>
     </tbody>
   </table>
 
-  <p><strong>What we do NOT collect:</strong> location, contacts, health data, photos or videos, advertising identifiers. The app contains <strong>no</strong> advertising networks, analytics, or tracking of any kind.</p>
+  <p>The app does not collect location, contacts or advertising identifiers. It does not contain advertising networks, analytics or tracking.</p>
 
-  <h2>2. Camera and images</h2>
+  <h2>2. Camera, images and AI analysis</h2>
   <div class="highlight">
-    <strong>The app does not use the camera and never requests camera permission.</strong> No photo or video is captured, stored, or transmitted anywhere. The skin analysis runs entirely on your questionnaire answers.
+    <strong>Face and product ingredient analysis use the photo you take with your camera or select from your photo library.</strong> Once you confirm that you want to send it for analysis, the app uploads the photo to our server over HTTPS.
   </div>
-  <p>The app also has no image upload, photo library access, or microphone use.</p>
+  <p>Before uploading, the app encodes the photo's pixels as a new PNG. The upload omits the original filename and EXIF metadata, including any location stored in that metadata.</p>
+  <p>Our server holds photos in memory (RAM) for the duration of each request and discards them when the request ends. It does not write photos to disk or to a database.</p>
+  <p>The app requests access to your camera or photos when your device requires it. You can revoke these permissions in your device settings. Taking or selecting a photo may create a temporary copy on your device. You control the original in your photo library.</p>
+  <h3>AI face analysis</h3>
+  <p>Your selfie stays on our server during analysis. A DINOv2 model estimates six visible skin characteristics from the photo (signs of acne, oiliness, pores, wrinkles, pigmentation and skin tone).</p>
+  <h3>Product ingredient analysis</h3>
+  <p>Our server sends the product label photo to Google Gemini API to identify ingredients and estimate suitability for different skin types. Photograph only the ingredient list. Keep people and personal, confidential or sensitive information out of the frame.</p>
 
   <h2>3. Data that stays on your device</h2>
-  <p>Your skin profile, questionnaire answers, daily routine checklist and analysis history are stored <strong>on your phone only</strong>. They are never sent to our servers.</p>
+  <p>Your questionnaire answers, the skin profile created from those answers, questionnaire results history and daily routine checklist are stored <strong>only on your device</strong>.</p>
 
   <h2>4. Sign-in methods</h2>
   <ul>
     <li><strong>Email and password</strong> — via Firebase Authentication.</li>
     <li><strong>Sign in with Google</strong> — Google passes us your email address and, if available, your name.</li>
+    <li><strong>Sign in with Apple</strong> — Apple provides an email address for your account and your name when available. If you choose Hide My Email, Apple provides a private relay address that forwards mail to you.</li>
   </ul>
 
   <h2>5. Who we share with</h2>
-  <p>We do not sell your data and do not use it for advertising. We use a single service:</p>
+  <p>We do not sell your data or use it for advertising.</p>
   <ul>
     <li><strong>Google Firebase</strong> (Authentication, Firestore, Crashlytics) — for your account and crash reports.</li>
+    <li><strong>Google Gemini API.</strong> We use the Gemini API’s free quota for ingredient analysis. The app does not add your account name, email address or questionnaire answers to the request. Google may use submitted content, including product label photos, and generated responses to develop and improve its products, services and machine learning technologies. Human reviewers may examine the submitted content and responses. <a href="https://aistudio.google.com/docs/terms#data-use-unpaid">Gemini API unpaid service terms</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
   </ul>
-  <p><strong>Third-Party AI Services:</strong> The app does not share or transmit personal data with any third-party artificial intelligence (AI) services (such as OpenAI, ChatGPT, or cloud AI providers). All skin analyses are computed entirely on your device.</p>
+  <p>Google states that it retains text prompts, associated context and generated responses for 55 days for security and abuse prevention. The unpaid service terms give no general deletion deadline for data used to improve Google products. <a href="https://aistudio.google.com/docs/usage-policies#how-we-handle-data">Google’s abuse monitoring policy</a>.</p>
 
   <h2>6. About the results</h2>
   <div class="highlight">
-    <strong>The skin analysis in this app is cosmetic guidance only and is not a medical diagnosis.</strong> The result is calculated from your questionnaire answers and the app's own logic. The app does not diagnose or treat any medical condition.
+    <strong>The app's results are for cosmetic skin care.</strong> The app calculates questionnaire results from your answers. AI analysis results are generated from the photo you submit and may contain errors. The results are unsuitable for diagnosis or treatment of medical conditions.
   </div>
   <p>The care notes in the app cite open, authoritative sources (American Academy of Dermatology, MedlinePlus — NIH, FDA, WHO). The full list with links is available inside the app at <strong>Account → Manbalar (Sources)</strong>.</p>
   <p>If you have a serious skin concern, please consult a qualified doctor. This app is not a substitute for medical advice.</p>
@@ -269,10 +293,10 @@
     <li>your Firebase Authentication account record;</li>
     <li>all local data on your device.</li>
   </ul>
-  <p>If you cannot sign in: <a href="delete_account.html">account deletion page</a>.</p>
+  <p>If you cannot sign in, send a request through the <a href="delete_account.html">account deletion page</a>. Use the contact address below to ask about a photo sent for analysis or request its deletion. Google’s processing and retention rules apply to material sent to Google.</p>
 
   <h2>8. Children's privacy</h2>
-  <p>The app is not intended for children under 13, and we do not knowingly collect data from them.</p>
+  <p>The app is not intended for children under 13, and we do not knowingly collect data from them. The app asks you to confirm that you are at least 18 before product analysis. Gemini API terms require users to be 18 or older and prohibit use in apps aimed at or likely to be accessed by minors. <a href="https://aistudio.google.com/docs/terms#age-requirements">Gemini API age requirements</a>.</p>
 
   <h2>9. Contact</h2>
   <p><a href="mailto:navrozbekbektemirov7@gmail.com">navrozbekbektemirov7@gmail.com</a></p>

@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:real_beauty_ai/core/router/route_args.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/logic/skin_logic.dart';
 
 class AnalysisScreen extends StatefulWidget {
@@ -21,10 +22,9 @@ class _AnalysisScreenState extends State<AnalysisScreen>
   bool _waitingForApi = false;
   SkinAnalysisResult? _pendingNav;
 
-  static const _bg = Color(0xFFF0ECF8);
-  static const _accent = Color(0xFF7060AA);
-  static const _textDark = Color(0xFF2D2050);
-  static const _textMuted = Color(0xFF9490B0);
+  static const _accent = AnalysisColors.accent;
+  static const _textDark = AnalysisColors.ink;
+  static const _textMuted = AnalysisColors.muted;
 
   static const _steps = [
     'Savollar tahlil qilinmoqda',
@@ -79,7 +79,7 @@ class _AnalysisScreenState extends State<AnalysisScreen>
 
   bool _isDone(int i) {
     if (_waitingForApi && i == _steps.length - 1) return false;
-    return _ctrl.value > (i + 1) / _steps.length;
+    return _ctrl.value >= (i + 1) / _steps.length;
   }
 
   bool _isActive(int i) {
@@ -90,83 +90,97 @@ class _AnalysisScreenState extends State<AnalysisScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: AnalysisColors.canvas,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            children: [
-              const Spacer(flex: 2),
-              Text(
-                'Tahlil qilinmoqda...',
-                style: GoogleFonts.nunito(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: _textDark,
-                ),
-              ).animate().fadeIn(duration: 400.ms),
-              const SizedBox(height: 8),
-              Text(
-                'Savollaringiz asosida tahlil qilinmoqda',
-                style: GoogleFonts.nunito(fontSize: 14, color: _textMuted),
-              ).animate().fadeIn(delay: 200.ms),
-              const SizedBox(height: 56),
-              AnimatedBuilder(
-                animation: _ctrl,
-                builder: (_, _) {
-                  final pct = (_ctrl.value * 100).toInt();
-                  return SizedBox(
-                    width: 180,
-                    height: 180,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox.expand(
-                          child: _waitingForApi
-                              ? const CircularProgressIndicator(
-                                  strokeWidth: 10,
-                                  strokeCap: StrokeCap.round,
-                                  backgroundColor: Colors.white,
-                                  valueColor:
-                                      AlwaysStoppedAnimation<Color>(_accent),
-                                )
-                              : CircularProgressIndicator(
-                                  value: _ctrl.value,
-                                  strokeWidth: 10,
-                                  strokeCap: StrokeCap.round,
-                                  backgroundColor: Colors.white,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          _accent),
-                                ),
-                        ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 32),
+                  Text(
+                    'Tahlil qilinmoqda...',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.nunito(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: _textDark,
+                    ),
+                  ).animate().fadeIn(duration: 400.ms),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Natija javoblaringiz asosida tayyorlanadi',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.nunito(fontSize: 14, color: _textMuted),
+                  ).animate().fadeIn(delay: 200.ms),
+                  const SizedBox(height: 32),
+                  AnimatedBuilder(
+                    animation: _ctrl,
+                    builder: (_, _) {
+                      final pct = (_ctrl.value * 100).toInt();
+                      return SizedBox(
+                        width: 180,
+                        height: 180,
+                        child: Stack(
+                          alignment: Alignment.center,
                           children: [
-                            Text(
-                              _waitingForApi ? '99%' : '$pct%',
-                              style: GoogleFonts.nunito(
-                                fontSize: 42,
-                                fontWeight: FontWeight.w900,
-                                color: _textDark,
-                              ),
+                            SizedBox.expand(
+                              child: _waitingForApi
+                                  ? const CircularProgressIndicator(
+                                      strokeWidth: 10,
+                                      strokeCap: StrokeCap.round,
+                                      backgroundColor:
+                                          AnalysisColors.accentSoft,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        _accent,
+                                      ),
+                                    )
+                                  : CircularProgressIndicator(
+                                      value: _ctrl.value,
+                                      strokeWidth: 10,
+                                      strokeCap: StrokeCap.round,
+                                      backgroundColor:
+                                          AnalysisColors.accentSoft,
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                            _accent,
+                                          ),
+                                    ),
                             ),
-                            Text(
-                              _waitingForApi ? 'kutilmoqda' : 'tayyor',
-                              style: GoogleFonts.nunito(
-                                  fontSize: 13, color: _textMuted),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _waitingForApi ? '99%' : '$pct%',
+                                  style: GoogleFonts.nunito(
+                                    fontSize: 42,
+                                    fontWeight: FontWeight.w900,
+                                    color: _textDark,
+                                  ),
+                                ),
+                                Text(
+                                  _waitingForApi ? 'kutilmoqda' : 'tayyor',
+                                  style: GoogleFonts.nunito(
+                                    fontSize: 13,
+                                    color: _textMuted,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
-              const Spacer(flex: 2),
-              _buildSteps(),
-              const SizedBox(height: 40),
-            ],
+                      );
+                    },
+                  ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
+                  const SizedBox(height: 32),
+                  _buildSteps(),
+                  const SizedBox(height: 32),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -177,15 +191,9 @@ class _AnalysisScreenState extends State<AnalysisScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AnalysisColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: AnalysisColors.border),
       ),
       child: AnimatedBuilder(
         animation: _ctrl,
@@ -195,8 +203,9 @@ class _AnalysisScreenState extends State<AnalysisScreen>
               final done = _isDone(i);
               final active = _isActive(i);
               return Padding(
-                padding:
-                    EdgeInsets.only(bottom: i < _steps.length - 1 ? 16 : 0),
+                padding: EdgeInsets.only(
+                  bottom: i < _steps.length - 1 ? 16 : 0,
+                ),
                 child: Row(
                   children: [
                     AnimatedContainer(
@@ -208,31 +217,35 @@ class _AnalysisScreenState extends State<AnalysisScreen>
                         color: done
                             ? _accent
                             : active
-                                ? _accent.withValues(alpha: 0.15)
-                                : const Color(0xFFEEF2F7),
+                            ? AnalysisColors.accentSoft
+                            : AnalysisColors.border,
                       ),
                       child: Center(
                         child: done
-                            ? const Icon(Icons.check_rounded,
-                                size: 14, color: Colors.white)
+                            ? const Icon(
+                                Icons.check_rounded,
+                                size: 14,
+                                color: Colors.white,
+                              )
                             : active
-                                ? SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor:
-                                          AlwaysStoppedAnimation<Color>(_accent),
-                                    ),
-                                  )
-                                : Text(
-                                    '${i + 1}',
-                                    style: GoogleFonts.nunito(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: _textMuted,
-                                    ),
+                            ? SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    _accent,
                                   ),
+                                ),
+                              )
+                            : Text(
+                                '${i + 1}',
+                                style: GoogleFonts.nunito(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _textMuted,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -248,7 +261,8 @@ class _AnalysisScreenState extends State<AnalysisScreen>
                         ),
                       ),
                     ),
-                    if (done)
+                    if (done) ...[
+                      const SizedBox(width: 8),
                       Text(
                         'Tayyor',
                         style: GoogleFonts.nunito(
@@ -257,6 +271,7 @@ class _AnalysisScreenState extends State<AnalysisScreen>
                           color: _accent,
                         ),
                       ),
+                    ],
                   ],
                 ),
               );

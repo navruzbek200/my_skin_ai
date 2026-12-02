@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:real_beauty_ai/core/theme/colors.dart';
 import 'package:real_beauty_ai/data/yoga_data.dart'
     show yogaExercises, yogaVoiceExercises;
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/widgets/lessons/yoga_section_header.dart';
 import 'package:real_beauty_ai/widgets/lessons/yoga_video_card.dart';
 
@@ -67,7 +67,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
     final bottomPad = MediaQuery.of(context).padding.bottom + 90;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AnalysisColors.canvas,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -80,20 +80,23 @@ class _LessonsScreenState extends State<LessonsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Darslar',
-                      style: GoogleFonts.nunito(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.text,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Darslar',
+                        style: GoogleFonts.nunito(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          color: AnalysisColors.ink,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       'Kuniga bir necha daqiqa yuz mashqlari',
                       style: GoogleFonts.nunito(
-                        fontSize: 13,
-                        color: AppColors.muted,
+                        fontSize: 15,
+                        color: AnalysisColors.muted,
                       ),
                     ),
                   ],
@@ -159,9 +162,6 @@ class _LessonsScreenState extends State<LessonsScreen> {
   }
 }
 
-
-/// Sits above the accordions so the tab opens with something to read instead
-/// of two collapsed bars on an empty background.
 class _YogaIntroCard extends StatelessWidget {
   const _YogaIntroCard();
 
@@ -170,69 +170,69 @@ class _YogaIntroCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF8B72CC), Color(0xFF5F4CA8)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF5040A0).withValues(alpha: 0.26),
-              blurRadius: 18,
-              offset: const Offset(0, 7),
-            ),
-          ],
+          color: AnalysisColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AnalysisColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(12),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'Yuz yogasi nima?',
+                      style: GoogleFonts.nunito(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
+                        color: AnalysisColors.accent,
+                        height: 1.2,
+                      ),
+                    ),
                   ),
-                  child: const Icon(Icons.self_improvement_rounded,
-                      color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Yuz yogasi nima?',
-                    style: GoogleFonts.nunito(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    'assets/yoga avatar 2.jpg',
+                    width: 96,
+                    height: 86,
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.35),
+                    excludeFromSemantics: true,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              "Yuz yogasi — yuz va bo'yin mushaklari uchun oddiy mashqlar "
-              "to'plami. Har bir videoni takrorlab boring: mashqlar qisqa, "
-              "jihoz talab qilmaydi va kundalik parvarishingizga osongina "
-              "qo'shiladi.",
+              'Yuz yogasi yuz va bo‘yin mushaklari uchun qisqa mashqlardan iborat. '
+              'Harakatlarni videoga qarab takrorlang. Mashqlar uchun jihoz kerak emas.',
               style: GoogleFonts.nunito(
-                fontSize: 13.5,
-                color: Colors.white.withValues(alpha: 0.9),
-                height: 1.6,
+                fontSize: 14,
+                color: AnalysisColors.muted,
+                height: 1.5,
               ),
             ),
             const SizedBox(height: 14),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: [
-                _IntroChip(icon: Icons.schedule_rounded, label: '3–5 daqiqa'),
-                const SizedBox(width: 8),
+                const _IntroChip(
+                  icon: Icons.schedule_rounded,
+                  label: '3–5 daqiqa',
+                ),
                 _IntroChip(
-                    icon: Icons.play_circle_outline_rounded,
-                    label: '${yogaExercises.length + yogaVoiceExercises.length} ta video'),
+                  icon: Icons.play_circle_outline_rounded,
+                  label:
+                      '${yogaExercises.length + yogaVoiceExercises.length} ta video',
+                ),
               ],
             ),
           ],
@@ -252,20 +252,20 @@ class _IntroChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
+        color: AnalysisColors.accentSoft,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: Colors.white.withValues(alpha: 0.95)),
+          Icon(icon, size: 14, color: AnalysisColors.accent),
           const SizedBox(width: 5),
           Text(
             label,
             style: GoogleFonts.nunito(
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: AnalysisColors.accent,
             ),
           ),
         ],
