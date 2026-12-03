@@ -1,19 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_region_gate.dart';
 import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_style.dart';
 import 'package:real_beauty_ai/models/skin_analysis_result.dart';
 import 'package:real_beauty_ai/models/skin_result.dart';
+import 'package:real_beauty_ai/services/analysis_region_service.dart';
 import 'package:real_beauty_ai/services/local_store.dart';
-import 'package:go_router/go_router.dart';
 
 class ScannerScreen extends StatelessWidget {
   const ScannerScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AnalysisRegionBuilder(builder: _buildForRegion);
+
+  Widget _buildForRegion(
+    BuildContext context,
+    AnalysisRegionStatus status,
+    VoidCallback retry,
+  ) {
     final history = LocalStore.instance.getAnalysisHistory();
     final profile = LocalStore.instance.getSkinProfile();
+    final showPhotoAnalysis = status == AnalysisRegionStatus.available;
 
     return Scaffold(
       backgroundColor: AnalysisColors.canvas,
@@ -47,23 +57,27 @@ class ScannerScreen extends StatelessWidget {
                 _ProfileSummaryCard(profile: profile),
                 const SizedBox(height: 18),
               ],
-              _buildScanCard(
-                context,
-                image: AnalysisImages.face,
-                title: 'Yuz tahlili',
-                subtitle: 'Surat orqali terining 6 ta ko‘rsatkichini baholash',
-                route: '/ai-face',
-                delay: 150.ms,
-              ),
-              const SizedBox(height: 12),
-              _buildScanCard(
-                context,
-                image: AnalysisImages.product,
-                title: 'Mahsulot tarkibi tahlili',
-                subtitle: 'Kosmetikaning teringizga mosligini tekshiring',
-                route: '/ai-product',
-                delay: 200.ms,
-              ),
+              if (showPhotoAnalysis) ...[
+                _buildScanCard(
+                  context,
+                  image: AnalysisImages.face,
+                  title: 'Yuz tahlili',
+                  subtitle:
+                      'Surat orqali terining 6 ta ko‘rsatkichini baholash',
+                  route: '/ai-face',
+                  delay: 150.ms,
+                ),
+                const SizedBox(height: 12),
+                _buildScanCard(
+                  context,
+                  image: AnalysisImages.product,
+                  title: 'Mahsulot tarkibi tahlili',
+                  subtitle: 'Yorliqdagi ingredientlarni tekshiring',
+                  route: '/ai-product',
+                  delay: 200.ms,
+                ),
+              ] else
+                AnalysisRegionNotice(status: status, retry: retry),
               const SizedBox(height: 12),
               _buildScanCard(
                 context,
@@ -79,8 +93,10 @@ class ScannerScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 _ScanHistorySection(history: history),
               ],
-              const SizedBox(height: 28),
-              const _HowItWorksSection(),
+              if (showPhotoAnalysis) ...[
+                const SizedBox(height: 28),
+                const _HowItWorksSection(),
+              ],
               const SizedBox(height: 110),
             ],
           ),
@@ -573,13 +589,13 @@ class _HowItWorksSection extends StatelessWidget {
     (
       icon: Icons.camera_alt_rounded,
       title: 'Rasmga oling yoki yuklang',
-      body: "Yuzingiz yoki mahsulot tarkibini rasmga oling — AI tahlil qiladi.",
+      body: 'Yuzingizni yoki mahsulot tarkibi yozilgan yorliqni rasmga oling.',
     ),
     (
       icon: Icons.auto_awesome_outlined,
-      title: 'AI natijalarni oling',
+      title: 'Tahlil natijalarini oling',
       body:
-          "Sun'iy intellekt teri holatini 6 ta ko'rsatkich bo'yicha baholaydi yoki ingredientlarni tahlil qiladi.",
+          'Yuz tahlili 6 ta ko‘rsatkichni baholaydi. Mahsulot yorlig‘i qurilmada o‘qiladi.',
     ),
     (
       icon: Icons.event_available_outlined,

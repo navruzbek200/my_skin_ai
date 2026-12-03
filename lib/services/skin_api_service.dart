@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:real_beauty_ai/core/constants/api_constants.dart';
 import 'package:real_beauty_ai/models/ai_skin_scores.dart';
-import 'package:real_beauty_ai/models/product_analysis_result.dart';
 
 class SkinApiService {
   final Dio? _dio;
@@ -44,11 +43,6 @@ class SkinApiService {
 
   Future<AiSkinAnalysisResult> analyzeFace(File imageFile) async =>
       AiSkinAnalysisResult.fromJson(await _upload('/analyze', imageFile));
-
-  Future<ProductAnalysisResult> analyzeProduct(File imageFile) async =>
-      ProductAnalysisResult.fromJson(
-        await _upload('/analyze-product', imageFile),
-      );
 
   Future<Map<String, dynamic>> _upload(String path, File imageFile) async {
     final dio = _dio;

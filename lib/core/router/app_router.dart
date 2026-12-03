@@ -15,6 +15,7 @@ import 'package:real_beauty_ai/features/shell/main_shell.dart';
 import 'package:real_beauty_ai/features/sources/presentation/pages/sources_page.dart';
 import 'package:real_beauty_ai/features/ai_analysis/presentation/pages/face_analysis_page.dart';
 import 'package:real_beauty_ai/features/ai_analysis/presentation/pages/product_analysis_page.dart';
+import 'package:real_beauty_ai/features/ai_analysis/presentation/widgets/analysis_region_gate.dart';
 import 'package:real_beauty_ai/core/router/route_args.dart';
 import 'package:real_beauty_ai/models/skin_analysis_result.dart';
 
@@ -94,13 +95,19 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/ai-face',
-      pageBuilder: (context, state) =>
-          _fade(state, const FaceAnalysisScreen()),
+      pageBuilder: (context, state) => _fade(
+        state,
+        AnalysisRegionGate(analysisBuilder: (_) => const FaceAnalysisScreen()),
+      ),
     ),
     GoRoute(
       path: '/ai-product',
-      pageBuilder: (context, state) =>
-          _fade(state, const ProductAnalysisScreen()),
+      pageBuilder: (context, state) => _fade(
+        state,
+        AnalysisRegionGate(
+          analysisBuilder: (_) => const ProductAnalysisScreen(),
+        ),
+      ),
     ),
   ],
 );

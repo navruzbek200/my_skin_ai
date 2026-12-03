@@ -162,7 +162,9 @@ keytool -genkey -v -keystore android/upload-keystore.jks \
 
 ## AI Analysis Release Builds
 
-Set `SKIN_API_BASE_URL` to the production HTTPS origin that serves `GET /health`, `POST /analyze`, and `POST /analyze-product`. The two POST routes receive one PNG photo in the multipart `file` field. The app disables redirects for these requests. Without a configured HTTPS origin, the app cannot send photos for analysis.
+Set `SKIN_API_BASE_URL` to the production HTTPS origin that serves `GET /health` and `POST /analyze`. The face analysis request sends one PNG photo in the multipart `file` field after the user consents. The app disables redirects and requires a configured HTTPS origin to send selfies.
+
+Product ingredient analysis matches label text against a bundled list. iOS reads labels using Apple Vision on the device. Users can correct the result or enter ingredients without a photo. Product images and label text stay on the device.
 
 ```bash
 flutter build appbundle --release --dart-define=SKIN_API_BASE_URL="$SKIN_API_BASE_URL"

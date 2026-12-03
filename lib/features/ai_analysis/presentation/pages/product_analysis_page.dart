@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:real_beauty_ai/features/sources/presentation/pages/sources_page.dart';
 import 'package:real_beauty_ai/models/product_analysis_result.dart';
-import 'package:real_beauty_ai/services/skin_api_service.dart';
+import 'package:real_beauty_ai/services/local_product_analysis_service.dart';
 
 import '../widgets/analysis_style.dart';
 import 'ai_analysis_photo.dart';
@@ -19,16 +19,17 @@ class ProductAnalysisScreen extends StatefulWidget {
   State<ProductAnalysisScreen> createState() => _ProductAnalysisScreenState();
 }
 
-enum _ScreenState { idle, picked, analyzing, done, error }
+enum _ScreenState { idle, reading, editing, done }
 
 class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
   final _picker = ImagePicker();
+  final _ingredients = TextEditingController();
+  final _analysis = const LocalProductAnalysisService();
   File? _imageFile;
   _ScreenState _state = _ScreenState.idle;
   ProductAnalysisResult? _result;
-  bool _confirmedAdult = false;
   bool _pickingImage = false;
-  bool _confirmingUpload = false;
+  String? _ingredientError;
   String? _selectedSkinType;
 
   static const _skinTypes = {
@@ -40,7 +41,7 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
   };
 
   Future<void> _pickImage(ImageSource source) async {
-    if (!_confirmedAdult || _pickingImage) return;
+    if (_pickingImage || _state != _ScreenState.idle) return;
     _pickingImage = true;
     try {
       final picked = await _picker.pickImage(
@@ -52,14 +53,15 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
       );
       if (picked == null) return;
       final image = File(picked.path);
-      if (!mounted) {
+      if (!mounted || _state != _ScreenState.idle) {
         unawaited(discardAnalysisPhoto(image));
         return;
       }
       setState(() {
         _imageFile = image;
-        _state = _ScreenState.picked;
+        _state = _ScreenState.reading;
       });
+      await _readLabel(image);
     } on PlatformException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -70,56 +72,57 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
     }
   }
 
-  Future<void> _analyze() async {
-    final image = _imageFile;
-    if (!_confirmedAdult ||
-        image == null ||
-        _confirmingUpload ||
-        _state == _ScreenState.analyzing) {
-      return;
-    }
-
-    _confirmingUpload = true;
+  Future<void> _readLabel(File image) async {
     try {
-      final allowed = await confirmAnalysisPhotoUpload(
-        context,
-        disclosure:
-            'Tasdiqlasangiz, ilova rasmni My Skin AI serveriga yuboradi. '
-            'Server rasmni kosmetika tarkibini tahlil qilish uchun '
-            'Google Gemini API’ning bepul xizmatiga uzatadi.\n\n'
-            'Google rasm va tahlil javobidan o‘z mahsulotlari va xizmatlarini '
-            'yaxshilash uchun foydalanishi mumkin. Google tekshiruvchilari rasm '
-            'va javobni ko‘rishi mumkin.\n\n'
-            'Faqat mahsulot tarkibi yozilgan yorliq rasmini yuboring. Kadrda '
-            'odamlar yoki shaxsiy, maxfiy yoxud nozik ma’lumotlar bo‘lmasin.',
-      );
-      if (!mounted || !allowed || image != _imageFile) return;
-
-      setState(() => _state = _ScreenState.analyzing);
-      final result = await GetIt.instance<SkinApiService>().analyzeProduct(
-        image,
-      );
+      final text = await _analysis.recognizeIngredients(image);
       if (!mounted) return;
+      _ingredients.text = text;
+      _showEditor(text.trim().isEmpty ? _unreadableLabel : null);
+    } catch (_) {
+      if (mounted) _showEditor(_unreadableLabel);
+    } finally {
+      if (!mounted) unawaited(discardAnalysisPhoto(image));
+    }
+  }
+
+  static const _unreadableLabel =
+      'Yorliq o‘qilmadi. Tarkibni qo‘lda kiriting yoki boshqa rasm tanlang.';
+
+  void _showEditor([String? message]) {
+    setState(() {
+      _ingredientError = message;
+      _state = _ScreenState.editing;
+    });
+  }
+
+  void _analyze() {
+    try {
+      final result = _analysis.analyzeIngredients(_ingredients.text);
+      final image = _imageFile;
+      FocusScope.of(context).unfocus();
+      _ingredients.clear();
       setState(() {
+        _imageFile = null;
+        _ingredientError = null;
         _result = result;
         _state = _ScreenState.done;
       });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _state = _ScreenState.error);
-    } finally {
-      _confirmingUpload = false;
-      if (!mounted && _state == _ScreenState.analyzing) {
-        unawaited(discardAnalysisPhoto(image));
-      }
+      unawaited(discardAnalysisPhoto(image));
+    } on FormatException {
+      setState(() {
+        _ingredientError =
+            'Yorliqdagi ingredient nomlarini yozing va ularni vergul bilan ajrating.';
+      });
     }
   }
 
   void _reset() {
     final image = _imageFile;
+    _ingredients.clear();
     setState(() {
       _imageFile = null;
       _result = null;
+      _ingredientError = null;
       _state = _ScreenState.idle;
     });
     unawaited(discardAnalysisPhoto(image));
@@ -127,9 +130,10 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
 
   @override
   void dispose() {
-    if (_state != _ScreenState.analyzing) {
+    if (_state != _ScreenState.reading) {
       unawaited(discardAnalysisPhoto(_imageFile));
     }
+    _ingredients.dispose();
     super.dispose();
   }
 
@@ -159,7 +163,9 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
                 children: [
                   if (_state == _ScreenState.idle) ..._buildPicker(),
                   if (_imageFile != null) _buildPhotoPreview(),
-                  if (_state == _ScreenState.picked) ...[
+                  if (_state == _ScreenState.editing) ...[
+                    const SizedBox(height: 18),
+                    _buildIngredientEditor(),
                     const SizedBox(height: 18),
                     _buildSkinTypeQuestion(),
                     const SizedBox(height: 18),
@@ -169,8 +175,7 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
                     ),
                     _changePhotoButton(),
                   ],
-                  if (_state == _ScreenState.analyzing) _buildLoading(),
-                  if (_state == _ScreenState.error) ..._buildError(),
+                  if (_state == _ScreenState.reading) _buildLoading(),
                   if (_state == _ScreenState.done && _result != null) ...[
                     const SizedBox(height: 18),
                     ..._buildResults(_result!),
@@ -206,43 +211,18 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Tarkib ro‘yxati aniq ko‘rinsin. Google Gemini ingredientlarni tahlil qilib, teri turlariga mosligini baholaydi.',
+        'Tarkib ro‘yxati aniq ko‘rinsin. Surat va ingredientlar qurilmangizda tahlil qilinadi.',
         style: _productText(14, color: AnalysisColors.muted, height: 1.45),
       ),
       const SizedBox(height: 16),
-      DecoratedBox(
-        decoration: _sectionDecoration(),
-        child: CheckboxListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          controlAffinity: ListTileControlAffinity.leading,
-          activeColor: AnalysisColors.accent,
-          title: Text(
-            '18 yoshga to‘ldim',
-            style: _productText(14, weight: FontWeight.w800),
-          ),
-          subtitle: Text(
-            'Mahsulot tahlili 18 yoshdan boshlab ishlaydi.',
-            style: _productText(13, color: AnalysisColors.muted),
-          ),
-          value: _confirmedAdult,
-          onChanged: (checked) {
-            setState(() => _confirmedAdult = checked ?? false);
-          },
-        ),
-      ),
-      const SizedBox(height: 14),
       _primaryButton(
         icon: Icons.camera_alt_outlined,
         label: 'Kamera orqali',
-        onPressed: _confirmedAdult
-            ? () => _pickImage(ImageSource.camera)
-            : null,
+        onPressed: () => _pickImage(ImageSource.camera),
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(
-        onPressed: _confirmedAdult
-            ? () => _pickImage(ImageSource.gallery)
-            : null,
+        onPressed: () => _pickImage(ImageSource.gallery),
         style: OutlinedButton.styleFrom(
           foregroundColor: AnalysisColors.accent,
           side: const BorderSide(color: AnalysisColors.border),
@@ -255,6 +235,11 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
         icon: const Icon(Icons.photo_library_outlined),
         label: const Text('Galereyadan tanlash'),
       ),
+      TextButton(
+        key: const ValueKey('manual-ingredients'),
+        onPressed: _showEditor,
+        child: const Text('Tarkibni qo‘lda kiritish'),
+      ),
     ];
   }
 
@@ -266,9 +251,38 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
         child: Image.file(
           _imageFile!,
           width: double.infinity,
-          height: _state == _ScreenState.done ? 124 : 200,
+          height: 176,
           fit: BoxFit.contain,
           semanticLabel: 'Tanlangan mahsulot rasmi',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIngredientEditor() {
+    return _ProductSection(
+      title: 'Ingredientlar ro‘yxati',
+      child: TextField(
+        controller: _ingredients,
+        minLines: 3,
+        maxLines: 6,
+        maxLength: 6000,
+        style: _productText(14, height: 1.4),
+        keyboardType: TextInputType.multiline,
+        textInputAction: TextInputAction.newline,
+        autocorrect: false,
+        enableSuggestions: false,
+        onChanged: (_) {
+          if (_ingredientError != null) setState(() => _ingredientError = null);
+        },
+        decoration: InputDecoration(
+          hintText: 'Aqua, Glycerin, Niacinamide',
+          errorText: _ingredientError,
+          errorMaxLines: 3,
+          helperText:
+              'Ro‘yxatni yorliq bilan solishtirib, kerak bo‘lsa tuzating.',
+          helperMaxLines: 3,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
     );
@@ -315,13 +329,16 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
 
   Widget _changePhotoButton() {
     return TextButton(
+      key: const ValueKey('discard-ingredient-edit'),
       onPressed: _reset,
       style: TextButton.styleFrom(
         foregroundColor: AnalysisColors.accent,
         minimumSize: const Size(0, 48),
-        textStyle: _productText(14, weight: FontWeight.w700),
+        textStyle: _productText(14, weight: FontWeight.w700).copyWith(
+          inherit: false,
+        ),
       ),
-      child: const Text('Boshqa rasm tanlash'),
+      child: Text(_imageFile == null ? 'Orqaga' : 'Boshqa rasm tanlash'),
     );
   }
 
@@ -331,7 +348,7 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
       child: Semantics(
         liveRegion: true,
         child: _ProductSection(
-          title: 'Tarkib tahlil qilinmoqda',
+          title: 'Yorliq o‘qilmoqda',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -341,7 +358,7 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Ingredientlar va teri turlariga mosligi aniqlanmoqda.',
+                'Qurilma rasm ichidagi ingredient nomlarini izlamoqda.',
                 style: _productText(14, color: AnalysisColors.muted),
               ),
             ],
@@ -444,8 +461,19 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
       for (final section in sections) ...[const SizedBox(height: 12), section],
       const SizedBox(height: 12),
       Text(
-        'AI tavsiyasi umumiy ma’lumot uchun. Allergiyangiz bo‘lsa, mahsulot yorlig‘idagi tarkibni tekshiring va mutaxassis bilan maslahatlashing.',
+        'Natija ingredientlar haqida umumiy ma’lumot beradi. Tarkib ro‘yxatidan mahsulotning teringizga aniq mosligini bilib bo‘lmaydi. Allergiyangiz bo‘lsa, asl yorliqni tekshiring va mutaxassis bilan maslahatlashing.',
         style: _productText(13, color: AnalysisColors.muted, height: 1.45),
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => SourcesScreen.open(
+            context,
+            'https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en',
+          ),
+          icon: const Icon(Icons.open_in_new, size: 16),
+          label: const Text('Ingredientlar manbasi — CosIng'),
+        ),
       ),
     ];
   }
@@ -456,7 +484,7 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
     final selected = values[type];
 
     return _ProductSection(
-      title: 'Teri turiga mosligi',
+      title: 'Teri turi bo‘yicha ma’lumot',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
@@ -476,25 +504,6 @@ class _ProductAnalysisScreenState extends State<ProductAnalysisScreen> {
         ],
       ),
     );
-  }
-
-  List<Widget> _buildError() {
-    return [
-      const SizedBox(height: 16),
-      Semantics(
-        liveRegion: true,
-        child: _ProductSection(
-          title: 'Xatolik yuz berdi',
-          child: Text(
-            'Rasmni hozir tahlil qilib bo‘lmadi. Qayta urinib ko‘ring yoki boshqa rasm tanlang.',
-            style: _productText(14, color: AnalysisColors.muted, height: 1.45),
-          ),
-        ),
-      ),
-      const SizedBox(height: 14),
-      _primaryButton(label: 'Qayta urinish', onPressed: _analyze),
-      _changePhotoButton(),
-    ];
   }
 
   Widget _primaryButton({
@@ -587,13 +596,6 @@ class _SuitabilityRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final score = suitability.score.clamp(0, 5);
-    final scoreColor = switch (score) {
-      >= 4 => AnalysisColors.success,
-      >= 3 => AnalysisColors.warning,
-      _ => AnalysisColors.danger,
-    };
-
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -615,36 +617,7 @@ class _SuitabilityRow extends StatelessWidget {
                 color: AnalysisColors.accent,
               ),
             ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: _productText(15, weight: FontWeight.w800),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '$score/5',
-                style: _productText(
-                  14,
-                  weight: FontWeight.w800,
-                  color: scoreColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          ExcludeSemantics(
-            child: LinearProgressIndicator(
-              value: score / 5,
-              color: scoreColor,
-              minHeight: 4,
-              backgroundColor: AnalysisColors.border,
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
+          Text(label, style: _productText(15, weight: FontWeight.w800)),
           if (suitability.reason.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
